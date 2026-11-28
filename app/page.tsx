@@ -31,18 +31,17 @@ const features: { icon: IconName; title: string; body: string }[] = [
   { icon: "report", title: "GP report", body: "A tidy summary to take to your appointment." },
 ];
 
-/** A stand-in for the book cover until the real cover image is added. */
+/** The front cover of the paperback. */
 function BookCover() {
   return (
-    <div className="relative flex aspect-[2/3] w-32 flex-col justify-between rounded-r-lg rounded-l-sm bg-gradient-to-br from-leaf to-[#0b2c4d] p-3.5 text-white shadow-[0_30px_60px_-25px_rgb(18_40_58/0.7)] sm:w-44 sm:p-4">
-      <div className="absolute inset-y-0 left-0 w-2 rounded-l-sm bg-black/20" aria-hidden />
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ffb98c]">The book</p>
-      <div>
-        <p className="font-display text-xl leading-tight sm:text-3xl">Weight Loss Journal</p>
-        <div className="mt-3 h-0.5 w-10 bg-clay" aria-hidden />
-      </div>
-      <p className="text-[11px] text-white/75">Your daily record</p>
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/book-cover.jpg"
+      alt="The Weight Loss Journal paperback cover"
+      width={480}
+      height={621}
+      className="aspect-[480/621] w-32 rounded-r-lg rounded-l-sm shadow-[0_30px_60px_-25px_rgb(18_40_58/0.7)] sm:w-44"
+    />
   );
 }
 
