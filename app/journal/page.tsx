@@ -5,6 +5,7 @@ import { nudgeFor, remindersOf } from "@/lib/reminders";
 import Link from "next/link";
 import { FastingToday } from "@/components/fasting-card";
 import { StepsToday } from "@/components/steps-card";
+import { AppTourBox } from "@/components/app-tour";
 import DeficitCard from "@/components/deficit-card";
 import { useEffect, useState } from "react";
 import AddExercise from "@/components/add-exercise";
@@ -376,6 +377,8 @@ export default function TodayPage() {
         </span>
         <span aria-hidden className="text-xl text-leaf">›</span>
       </Link>
+
+      <AppTourBox />
 
       <section className="card mt-3 p-4" aria-label="Water and alcohol for the day">
         <div className="flex items-center gap-3">
