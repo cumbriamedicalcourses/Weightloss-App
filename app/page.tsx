@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/icons";
 import { GUARANTEE_DAYS, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
 import { Logo } from "@/components/logo";
+import { AppTourPlayer } from "@/components/app-tour";
+import { APP_TOUR_MINUTES, APP_TOUR_VIDEO } from "@/lib/app-tour";
 
 const AMAZON_URL = process.env.NEXT_PUBLIC_AMAZON_URL;
 
@@ -157,6 +159,17 @@ export default function Home() {
             <BookAndPhone />
           </div>
         </section>
+
+        {APP_TOUR_VIDEO ? (
+          <section className="mx-auto w-full max-w-5xl px-5 pb-16" aria-labelledby="tour">
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-clay">See it in action</p>
+            <h2 id="tour" className="mt-3 font-display text-3xl text-ink">Take the full tour</h2>
+            <p className="mt-3 max-w-2xl leading-relaxed text-muted">
+              Every feature of the app, step by step, in about {APP_TOUR_MINUTES} minutes.
+            </p>
+            <AppTourPlayer className="mt-6" />
+          </section>
+        ) : null}
 
         <section className="border-y border-line bg-card">
           <div className="mx-auto w-full max-w-5xl px-5 py-16">
