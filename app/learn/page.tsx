@@ -15,9 +15,18 @@ export default function LearnPage() {
     <LearnChrome>
       <h1 className="mt-6 font-display text-4xl text-ink">Learn</h1>
       <p className="mt-3 max-w-xl text-lg leading-relaxed text-muted">
-        Short, practical guides to go with your journal, most with a short video. Each one takes a few minutes.
+        Short, practical guides to go with your journal. Each one takes a few minutes to read, and members can watch a short video with every guide.
       </p>
-      <p className="mt-3 max-w-xl text-muted">
+      <Link href="/videos" className="card mt-6 flex max-w-xl items-center gap-4 p-4 transition hover:border-leaf">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-leaf">
+          <Icon name="video" className="size-6" />
+        </span>
+        <span>
+          <span className="block font-semibold text-ink">Browse the video library</span>
+          <span className="block text-sm text-muted">Guides, quick tips and every Learn video in one place</span>
+        </span>
+      </Link>
+      <p className="mt-4 max-w-xl text-muted">
         Wondering where the numbers come from?{" "}
         <Link href="/how-we-calculate" className="font-semibold text-leaf underline-offset-4 hover:underline">
           See how we calculate calories, with references

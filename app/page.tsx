@@ -28,7 +28,7 @@ const features: { icon: IconName; title: string; body: string }[] = [
   { icon: "plans", title: "12 meal plans", body: "With swaps and a ready-made shopping list." },
   { icon: "exercise", title: "Exercise programme", body: "A weekly plan for under 50s and over 50s." },
   { icon: "coach", title: "Personal coach", body: "Questions answered using your own journal." },
-  { icon: "video", title: "Short videos", body: "14 narrated lessons on the habits that matter." },
+  { icon: "video", title: "Video library", body: "20 narrated lessons for members, plus free guides and quick tips." },
   { icon: "progress", title: "Progress and streaks", body: "Weight trend, measurements and milestones." },
   { icon: "report", title: "GP report", body: "A tidy summary to take to your appointment." },
 ];
@@ -123,6 +123,9 @@ export default function Home() {
         <nav className="flex items-center gap-5" aria-label="Site">
           <Link href="/learn" className="text-sm font-semibold text-leaf underline-offset-4 hover:underline">
             Learn
+          </Link>
+          <Link href="/videos" className="text-sm font-semibold text-leaf underline-offset-4 hover:underline">
+            Videos
           </Link>
           <Link href="/login" className="text-sm font-semibold text-leaf underline-offset-4 hover:underline">
             Sign in
@@ -273,6 +276,7 @@ export default function Home() {
           </p>
           <p className="mt-3">
             <Link href="/learn" className="underline-offset-4 hover:underline">Learn</Link> ·{" "}
+            <Link href="/videos" className="underline-offset-4 hover:underline">Videos</Link> ·{" "}
             <Link href="/how-we-calculate" className="underline-offset-4 hover:underline">How we calculate</Link> ·{" "}
             <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link> ·{" "}
             <Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>
