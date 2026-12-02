@@ -24,12 +24,12 @@ export default function LearnChrome({
         <div className="mx-auto w-full max-w-3xl px-5 py-8 text-sm leading-relaxed text-muted">
           <p>{note}</p>
           <p className="mt-3">
-            © {new Date().getFullYear()} My Weight Loss Journal ·{" "}
             <Link href="/learn" className="underline-offset-4 hover:underline">Learn</Link> ·{" "}
             <Link href="/how-we-calculate" className="underline-offset-4 hover:underline">How we calculate</Link> ·{" "}
             <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link> ·{" "}
             <Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>
           </p>
+          <p className="mt-3">© {new Date().getFullYear()} Productivity Publishing Press. All rights reserved.</p>
         </div>
       </footer>
       <LearnTabs />

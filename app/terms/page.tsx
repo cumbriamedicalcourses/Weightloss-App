@@ -50,8 +50,16 @@ const BODY: Block[] = [
     "Do not upload anything unlawful or anything that is not yours to share.",
   ] },
   { p: "Photo and description estimates have a daily limit for each person so that the service stays available for everyone. We may suspend an account that is misused." },
-  { h: "Our content" },
-  { p: "The app, its design, meal plans and articles belong to My Weight Loss Journal. You may use them for yourself, and you may not copy or republish them without permission." },
+  { h: "Copyright and our content" },
+  { list: [
+    "My Weight Loss Journal, its website and apps, and everything in them are © Productivity Publishing Press. All rights reserved.",
+    "This includes the text, Learn articles, videos and narration, meal plans and recipes, the Weight Loss Journal book, the logo, the graphics and design, and the software.",
+    "You may view and use this content for your own personal, non-commercial use, and print or save a copy of an article or plan for yourself.",
+    "You may not copy, republish, sell, share, adapt or use any of it for commercial purposes, including in other apps, websites, social media channels, courses or books, or to train software, without our written permission.",
+    "You may share a link to any of our public pages.",
+    "The information you enter in your journal stays yours. Food data from public databases such as USDA FoodData Central, Open Food Facts and CoFID remains under their own terms.",
+    `To ask for permission, or to tell us about copying you have seen, ${contact}.`,
+  ] },
   { h: "Availability and changes" },
   { p: "The app is provided as it is. We work to keep it running and accurate but cannot promise it will always be available or free of errors. We may add, change or remove features, and we will give reasonable notice before closing the service so that you can download your data." },
   { h: "Our responsibility to you" },
@@ -63,5 +71,5 @@ const BODY: Block[] = [
 ];
 
 export default function TermsPage() {
-  return <LegalPage title="Terms of use" updated="26 November 2026" body={BODY} />;
+  return <LegalPage title="Terms of use" updated="2 December 2026" body={BODY} />;
 }
