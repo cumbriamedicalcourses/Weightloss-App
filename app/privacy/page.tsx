@@ -31,6 +31,8 @@ const BODY: Block[] = [
     "Anthropic also writes the answers when you ask the coach a question. Your question, the recent messages in that chat and a summary of your journal (such as your age, height, weights, daily calorie totals, exercise and today's food) are sent for that purpose without your name or email address. The chat itself is kept only in the browser on your own device. We keep a count of how many questions each account asks in a day, to keep costs under control.",
     "USDA FoodData Central provides the food search. Only the words you search for are sent.",
     "Reminder emails are sent only if you switch them on in your Profile, to the email address you signed in with, from our own mailbox at Hostinger. Every email has a link to stop them.",
+    "Bunny.net plays our own videos, such as the Learn videos and the app tour. It receives the usual details any website gets when a video plays, such as your IP address, but nothing from your journal.",
+    "YouTube plays the free videos on our Videos page. Their preview pictures load from YouTube when you open that page. The video player loads from YouTube's privacy-enhanced service only when you press play, and YouTube may then set cookies under Google's privacy policy.",
     "Open Food Facts provides the barcode lookup. Only the barcode number is sent. The camera picture used to read the barcode stays on your device.",
   ] },
   { h: "What is kept on your device" },
@@ -59,5 +61,5 @@ const BODY: Block[] = [
 ];
 
 export default function PrivacyPage() {
-  return <LegalPage title="Privacy policy" updated="24 November 2026" body={BODY} />;
+  return <LegalPage title="Privacy policy" updated="2 December 2026" body={BODY} />;
 }

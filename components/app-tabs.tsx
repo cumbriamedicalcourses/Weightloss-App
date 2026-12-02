@@ -23,7 +23,7 @@ export default function AppTabs() {
     >
       <ul className="mx-auto flex max-w-xl">
         {TABS.map((t) => {
-          const active = t.href === "/learn" ? path.startsWith("/learn") : path === t.href;
+          const active = t.href === "/learn" ? path.startsWith("/learn") || path.startsWith("/videos") : path === t.href;
           return (
             <li key={t.href} className="flex-1">
               <Link

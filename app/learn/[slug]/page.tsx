@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ARTICLES, getArticle } from "@/lib/articles";
 import LearnChrome from "../chrome";
+import ArticleVideo from "@/components/article-video";
 
 const AMAZON_URL = process.env.NEXT_PUBLIC_AMAZON_URL;
 // Videos are only embedded from our video host.
@@ -42,16 +43,7 @@ export default async function ArticlePage({ params }: PageProps<"/learn/[slug]">
         <p className="mt-3 text-sm text-muted">{article.minutes} minute read</p>
 
         {article.video?.startsWith(VIDEO_HOST) ? (
-          <div className="mt-6 aspect-video overflow-hidden rounded-2xl border border-line bg-card">
-            <iframe
-              src={article.video}
-              title={`Video: ${article.title}`}
-              loading="lazy"
-              allow="accelerometer; gyroscope; encrypted-media; picture-in-picture"
-              allowFullScreen
-              className="size-full"
-            />
-          </div>
+          <ArticleVideo src={article.video} title={article.title} poster={`/videos/${article.slug}.jpg`} />
         ) : null}
 
         <div className="mt-6 max-w-2xl text-lg leading-relaxed text-ink">
