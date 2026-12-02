@@ -66,6 +66,15 @@ export const YOUTUBE_VIDEOS: YouTubeVideo[] = [
     published: "2026-11-29",
   },
   {
+    id: "swy7B83z4do",
+    title: "5 hidden calorie traps",
+    summary: "Why you might not be losing weight, and how to spot them.",
+    kind: "short",
+    topic: "Food",
+    length: "1:09",
+    published: "2026-12-02",
+  },
+  {
     id: "5fYQfHrDuD8",
     title: "Set a goal you can actually reach",
     summary: "A realistic first target in under a minute.",
