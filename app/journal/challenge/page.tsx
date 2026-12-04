@@ -10,6 +10,7 @@ import {
   CHALLENGE_PACES,
   CHECK_IN_DAYS,
   DEFAULT_CHALLENGE_PACE,
+  FACEBOOK_GROUP,
   FEELINGS,
   GROUP_STARTS,
   THEMES,
@@ -62,6 +63,16 @@ function JoinForm({ profile, currentKg, onCancel, onDone }: { profile: Profile; 
           <li className="flex gap-2"><Icon name="check" className="mt-0.5 size-4 shrink-0 text-leaf" strokeWidth={2.6} />Tick off the habit each day on your Today page, and keep your journal as usual.</li>
           <li className="flex gap-2"><Icon name="check" className="mt-0.5 size-4 shrink-0 text-leaf" strokeWidth={2.6} />Check in on day 30, 60 and 90 to see how far you have come.</li>
           <li className="flex gap-2"><Icon name="check" className="mt-0.5 size-4 shrink-0 text-leaf" strokeWidth={2.6} />Finish with a badge and a summary you can share.</li>
+          <li className="flex gap-2">
+            <Icon name="check" className="mt-0.5 size-4 shrink-0 text-leaf" strokeWidth={2.6} />
+            <span>
+              For company along the way, join our free{" "}
+              <a href={FACEBOOK_GROUP} target="_blank" rel="noopener noreferrer" className="font-semibold text-leaf hover:underline">
+                Facebook group
+              </a>
+              .
+            </span>
+          </li>
         </ul>
         <p className="mt-3 text-sm text-muted">
           This is a habit challenge. It does not promise a set amount of weight loss, and everyone&apos;s results are different.
@@ -302,7 +313,12 @@ export default function ChallengePage() {
       {status.phase !== "upcoming" ? (
         <section className="card mt-6 p-4">
           <h2 className="font-semibold text-ink">{complete ? "Share your achievement" : "Share your progress"}</h2>
-          <p className="mt-1 text-sm text-muted">For example in the 90-day challenge group. Your weight is left out unless you choose to show it.</p>
+          <p className="mt-1 text-sm text-muted">
+            For example in the{" "}
+            <a href={FACEBOOK_GROUP} target="_blank" rel="noopener noreferrer" className="font-semibold text-leaf hover:underline">
+              90-day challenge Facebook group
+            </a>
+            . Your weight is left out unless you choose to show it.</p>
           <div className="mt-3">
             <ChallengeShare summary={s} finished={complete} day={shownDay} weightText={weightText} />
           </div>

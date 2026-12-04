@@ -21,6 +21,9 @@ export const DEFAULT_CHALLENGE_PACE = 0.5;
 /** Start dates shared with the Facebook group, so people can do the 90 days together. Mondays. */
 export const GROUP_STARTS = ["2027-01-04", "2027-04-12", "2027-07-12", "2027-10-11"];
 
+/** The free Facebook group run from the My Weight Loss Journal Page. */
+export const FACEBOOK_GROUP = "https://www.facebook.com/groups/29683600667926056";
+
 export const SHARE_TAG = "#90DayHabitChallenge";
 export const SITE = "myweightlossjournal.com";
 
