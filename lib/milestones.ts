@@ -1,4 +1,5 @@
-import { addDays, parseDay } from "./dates";
+import { isComplete } from "./challenge";
+import { addDays, dayKey, parseDay } from "./dates";
 import type { Entry, Profile, WeightLog } from "./types";
 
 /** How far back the journal is read for streaks. */
@@ -108,6 +109,7 @@ export function milestones(input: {
     { title: "Five percent", detail: "Lose 5% of your starting weight", earned: lost >= start * 0.05 },
     { title: "Ten percent", detail: "Lose 10% of your starting weight", earned: lost >= start * 0.1 },
     { title: "Halfway there", detail: "Get halfway to your goal weight", earned: total > 0 && lost >= total / 2 },
+    { title: "90-day challenge", detail: "Finish the 90-day habit challenge", earned: Boolean(profile.challenge && isComplete(profile.challenge, dayKey())) },
     { title: "Goal reached", detail: "Reach your goal weight", earned: total > 0 && currentKg <= profile.goalWeightKg },
   ];
 }

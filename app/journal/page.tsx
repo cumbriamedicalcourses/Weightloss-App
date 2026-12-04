@@ -5,6 +5,7 @@ import { nudgeFor, remindersOf } from "@/lib/reminders";
 import Link from "next/link";
 import { FastingToday } from "@/components/fasting-card";
 import { StepsToday } from "@/components/steps-card";
+import { ChallengeToday } from "@/components/challenge-card";
 import { AppTourBox } from "@/components/app-tour";
 import DeficitCard from "@/components/deficit-card";
 import { useEffect, useState } from "react";
@@ -363,6 +364,8 @@ export default function TodayPage() {
           <Icon name="exercise" className="size-5 text-leaf" /> Add exercise
         </button>
       </div>
+
+      <ChallengeToday date={date} />
 
       <Link
         href="/journal/coach"

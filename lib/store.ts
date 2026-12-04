@@ -16,7 +16,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { firebaseEnabled, firestore } from "./firebase";
-import type { Entry, Favourite, Injection, Measurement, NewEntry, Profile, SavedMeal, WeightLog } from "./types";
+import type { Challenge, ChallengeFeeling, Entry, Favourite, Injection, Measurement, NewEntry, Profile, SavedMeal, WeightLog } from "./types";
 
 type Unsub = () => void;
 
@@ -42,6 +42,11 @@ export interface Store {
   setGlp1Medicine(uid: string, medicine: string | null): Promise<void>;
   /** Saves an injection for a day, or removes that day when given null. */
   setInjection(uid: string, date: string, i: Injection | null): Promise<void>;
+  /** Joins the 90-day challenge and sets the plan's weekly pace, or leaves it when given null. */
+  setChallenge(uid: string, c: Challenge | null, paceKg?: number): Promise<void>;
+  /** Ticks off the week's habit for a day, or clears it. */
+  setChallengeDone(uid: string, date: string, done: boolean): Promise<void>;
+  setChallengeCheckIn(uid: string, day: number, feeling: ChallengeFeeling, date: string): Promise<void>;
   /** Entries with from <= date <= to (YYYY-MM-DD). */
   watchEntries(uid: string, from: string, to: string, cb: (e: Entry[]) => void): Unsub;
   addEntry(uid: string, e: NewEntry): Promise<void>;
@@ -83,6 +88,7 @@ const firestoreStore: Store = {
     delete fields.steps;
     delete fields.stepGoal;
     delete fields.fasting;
+    delete fields.challenge;
     await setDoc(doc(firestore(), "users", uid), clean(fields), { merge: true });
   },
   async setFavourites(uid, list) {
@@ -113,6 +119,17 @@ const firestoreStore: Store = {
   },
   async setGlp1Medicine(uid, medicine) {
     void updateDoc(doc(firestore(), "users", uid), medicine ? { "glp1.medicine": medicine } : { glp1: deleteField() });
+  },
+  async setChallenge(uid, c, paceKg) {
+    if (!c) return void updateDoc(doc(firestore(), "users", uid), { challenge: deleteField() });
+    const pace = paceKg === undefined ? {} : { pacePerWeekKg: paceKg, targetDate: null };
+    await updateDoc(doc(firestore(), "users", uid), { challenge: clean(c), ...pace });
+  },
+  async setChallengeDone(uid, date, done) {
+    void updateDoc(doc(firestore(), "users", uid), { [`challenge.done.${date}`]: done ? true : deleteField() });
+  },
+  async setChallengeCheckIn(uid, day, feeling, date) {
+    void updateDoc(doc(firestore(), "users", uid), { [`challenge.checkIns.${day}`]: { date, feeling } });
   },
   async setInjection(uid, date, i) {
     void updateDoc(doc(firestore(), "users", uid), { [`glp1.log.${date}`]: i ? clean(i) : deleteField() });
@@ -226,7 +243,7 @@ function watch(run: () => void): Unsub {
 const localStore: Store = {
   watchProfile: (uid, cb) => watch(() => cb(read(uid).profile)),
   async saveProfile(uid, p) {
-    write(uid, (d) => void (d.profile = { ...p, favourites: d.profile?.favourites, savedMeals: d.profile?.savedMeals, water: d.profile?.water, measurements: d.profile?.measurements, glp1: d.profile?.glp1, steps: d.profile?.steps, stepGoal: d.profile?.stepGoal, fasting: d.profile?.fasting }));
+    write(uid, (d) => void (d.profile = { ...p, favourites: d.profile?.favourites, savedMeals: d.profile?.savedMeals, water: d.profile?.water, measurements: d.profile?.measurements, glp1: d.profile?.glp1, steps: d.profile?.steps, stepGoal: d.profile?.stepGoal, fasting: d.profile?.fasting, challenge: d.profile?.challenge }));
   },
   async setFavourites(uid, list) {
     write(uid, (d) => {
@@ -287,6 +304,35 @@ const localStore: Store = {
       if (!d.profile) return;
       if (medicine) d.profile.glp1 = { ...d.profile.glp1, medicine };
       else delete d.profile.glp1;
+    });
+  },
+  async setChallenge(uid, c, paceKg) {
+    write(uid, (d) => {
+      if (!d.profile) return;
+      if (!c) delete d.profile.challenge;
+      else {
+        d.profile.challenge = c;
+        if (paceKg !== undefined) {
+          d.profile.pacePerWeekKg = paceKg;
+          d.profile.targetDate = null;
+        }
+      }
+    });
+  },
+  async setChallengeDone(uid, date, done) {
+    write(uid, (d) => {
+      const c = d.profile?.challenge;
+      if (!c) return;
+      const next = { ...c.done };
+      if (done) next[date] = true;
+      else delete next[date];
+      c.done = next;
+    });
+  },
+  async setChallengeCheckIn(uid, day, feeling, date) {
+    write(uid, (d) => {
+      const c = d.profile?.challenge;
+      if (c) c.checkIns = { ...c.checkIns, [String(day)]: { date, feeling } };
     });
   },
   async setInjection(uid, date, i) {
