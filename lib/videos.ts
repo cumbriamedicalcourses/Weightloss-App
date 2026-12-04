@@ -30,6 +30,33 @@ export const YOUTUBE_CHANNEL = "https://www.youtube.com/@myweightlossjournaluk";
 
 export const YOUTUBE_VIDEOS: YouTubeVideo[] = [
   {
+    id: "uRBbQVi9k-8",
+    title: "A realistic 1,600 calorie day (without feeling hungry)",
+    summary: "One example day of everyday food, from eggs on toast to salmon and veg, with room for chocolate.",
+    kind: "short",
+    topic: "Food",
+    length: "1:03",
+    published: "2026-12-03",
+  },
+  {
+    id: "pW5s0MFwqtY",
+    title: "How to track calories without getting overwhelmed",
+    summary: "Simple ways to log your food that don't take over your day.",
+    kind: "short",
+    topic: "Staying on track",
+    length: "0:47",
+    published: "2026-12-03",
+  },
+  {
+    id: "o09yxUUB8LQ",
+    title: "Wegovy and Mounjaro: what to know before a prescription",
+    summary: "How weight-loss injections work, who they are for, side effects, warning signs and what happens when you stop. General information only.",
+    kind: "guide",
+    topic: "Your health",
+    length: "4:47",
+    published: "2026-12-03",
+  },
+  {
     id: "cdk3xQEMNag",
     title: "Why you can't lose weight (and 8 ways to fix it)",
     summary: "Eight simple things that make the biggest difference, from a small calorie gap to sleep, steps and weekends.",
