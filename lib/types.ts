@@ -40,6 +40,23 @@ export interface Profile {
   fasting?: Fasting;
   /** Weight-loss injections, for people who use them. */
   glp1?: Glp1;
+  /** The 90-day habit challenge, for people who join it. */
+  challenge?: Challenge;
+}
+
+export type ChallengeFeeling = "good" | "okay" | "hard";
+
+export interface Challenge {
+  /** Day 1 of the challenge (YYYY-MM-DD). */
+  start: string;
+  /** The weekly pace chosen on joining, in kg. */
+  paceKg: number;
+  /** Weight on joining, in kg, to compare against. */
+  startKg: number;
+  /** Days the week's habit was ticked off. */
+  done?: Record<string, true>;
+  /** Check-ins at day 30, 60 and 90, by day number. */
+  checkIns?: Record<string, { date: string; feeling: ChallengeFeeling }>;
 }
 
 export interface Fasting {
