@@ -23,6 +23,8 @@ export interface MembershipView {
   access: boolean;
   /** On the free access list, such as the owner's own account. */
   free: boolean;
+  /** Unix seconds when free access ends, for app testers. Null when it does not end. */
+  freeUntil: number | null;
   status: string;
   plan: Plan | null;
   /** Unix seconds. */

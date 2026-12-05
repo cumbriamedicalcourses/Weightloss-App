@@ -84,18 +84,39 @@ async function emailListed(uid: string, variable: string) {
 }
 
 /**
+ * End of free access for the app testers in TESTER_ACCESS_EMAILS, from TESTER_ACCESS_UNTIL
+ * (a date such as 2027-01-07, open until the end of that day UK time). Unix seconds, or null
+ * when the date is missing or not a real date, which gives the testers no free access.
+ */
+export function testerAccessUntil(): number | null {
+  const raw = (process.env.TESTER_ACCESS_UNTIL ?? "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  // The end of the day in UTC, which is London time from November to March.
+  const ms = Date.parse(`${raw}T23:59:59Z`);
+  return Number.isNaN(ms) ? null : Math.floor(ms / 1000);
+}
+
+/**
  * People who use the app without paying, such as the owner, are listed in FREE_ACCESS_EMAILS.
+ * App testers listed in TESTER_ACCESS_EMAILS get the same free access until TESTER_ACCESS_UNTIL.
  * Before membership is switched on for everyone, accounts listed in MEMBERSHIP_TEST_EMAILS
  * already see it, so the whole sign-up can be tried with a Stripe test card.
  */
 export async function membershipView(uid: string): Promise<MembershipView> {
   const required = membershipRequired() || (stripe() !== null && (await emailListed(uid, "MEMBERSHIP_TEST_EMAILS")));
   const m = required ? await getMembership(uid) : { status: "none" as const };
-  const free = required ? await emailListed(uid, "FREE_ACCESS_EMAILS") : false;
+  const always = required ? await emailListed(uid, "FREE_ACCESS_EMAILS") : false;
+  const until = testerAccessUntil();
+  const tester =
+    required && !always && until !== null && Date.now() / 1000 <= until
+      ? await emailListed(uid, "TESTER_ACCESS_EMAILS")
+      : false;
+  const free = always || tester;
   return {
     required,
     access: !required || free || statusGivesAccess(m.status),
     free,
+    freeUntil: tester ? until : null,
     status: m.status,
     plan: m.plan ?? null,
     trialEnd: m.trialEnd ?? null,

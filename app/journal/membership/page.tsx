@@ -41,7 +41,11 @@ function Status() {
     return (
       <section className="card p-5">
         <h1 className="font-display text-2xl text-ink">Membership</h1>
-        <p className="mt-2 text-muted">Your account has full access at no charge.</p>
+        <p className="mt-2 text-muted">
+          {view.freeUntil
+            ? `Thank you for testing the app. Your account has full access at no charge until ${longDate(view.freeUntil)}.`
+            : "Your account has full access at no charge."}
+        </p>
       </section>
     );
   }
