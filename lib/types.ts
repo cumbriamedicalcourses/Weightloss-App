@@ -165,4 +165,6 @@ export interface EstimateResult {
   items: EstimateItem[];
   confidence: "low" | "medium" | "high";
   notes: string;
+  /** Estimates the person has left today, when the server says. */
+  left?: number;
 }

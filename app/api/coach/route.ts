@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
-import { admin } from "@/lib/admin";
+import { spendAllowance } from "@/lib/daily-allowance";
 import { HISTORY_MAX, QUESTION_MAX } from "@/lib/coach";
 import { verifyRequest } from "@/lib/verify-token";
 import { canUse } from "@/lib/membership";
@@ -27,38 +27,6 @@ If a question has nothing to do with health, food, activity, sleep, habits or us
 
 // A daily allowance per person, so one account cannot run up the bill.
 const DAILY_LIMIT = Number(process.env.COACH_MESSAGES_PER_DAY || 20);
-const memory = new Map<string, { day: string; count: number }>();
-
-/**
- * Counts one message against the person's allowance for the day and returns
- * how many are left, or -1 when the allowance is used up. The count is kept
- * in the database, where only the server can reach it, and falls back to
- * memory when the database is not set up.
- */
-async function spend(uid: string): Promise<number> {
-  const day = new Date().toISOString().slice(0, 10);
-  const a = admin();
-  if (a) {
-    try {
-      const ref = a.db.collection("coachUsage").doc(uid);
-      return await a.db.runTransaction(async (tx) => {
-        const data = (await tx.get(ref)).data() as { day?: string; count?: number } | undefined;
-        const used = data?.day === day ? (data.count ?? 0) : 0;
-        if (used >= DAILY_LIMIT) return -1;
-        tx.set(ref, { day, count: used + 1 });
-        return DAILY_LIMIT - used - 1;
-      });
-    } catch (err) {
-      console.error("Coach usage could not be saved:", (err as Error).message);
-    }
-  }
-  const u = memory.get(uid);
-  const used = u && u.day === day ? u.count : 0;
-  if (used >= DAILY_LIMIT) return -1;
-  memory.set(uid, { day, count: used + 1 });
-  return DAILY_LIMIT - used - 1;
-}
-
 const UNAVAILABLE = "The coach isn't available at the moment. Please try again later.";
 
 export async function POST(req: Request) {
@@ -92,7 +60,7 @@ export async function POST(req: Request) {
   // The journal summary travels with the newest question only.
   last.content = `<journal>\n${journal || "No journal summary was sent."}\n</journal>\n\n${last.content as string}`;
 
-  const left = await spend(uid);
+  const left = await spendAllowance("coachUsage", uid, DAILY_LIMIT);
   if (left < 0) {
     return NextResponse.json(
       { error: `You've used today's ${DAILY_LIMIT} questions for the coach. They reset tomorrow.`, left: 0 },

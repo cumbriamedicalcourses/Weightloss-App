@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { verifyRequest } from "@/lib/verify-token";
 import { canUse } from "@/lib/membership";
+import { spendAllowance } from "@/lib/daily-allowance";
 import type { EstimateResult } from "@/lib/types";
 
 const Estimate = z.object({
@@ -36,21 +37,9 @@ Write names and portions in plain British English. If the photo does not show fo
 const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 type MediaType = (typeof MEDIA_TYPES)[number];
 
-// A generous per-person daily allowance that still caps runaway cost.
-const DAILY_LIMIT = Number(process.env.PHOTO_ESTIMATES_PER_DAY || 30);
-const usage = new Map<string, { day: string; count: number }>();
-
-function allow(uid: string) {
-  const day = new Date().toISOString().slice(0, 10);
-  const u = usage.get(uid);
-  if (!u || u.day !== day) {
-    usage.set(uid, { day, count: 1 });
-    return true;
-  }
-  if (u.count >= DAILY_LIMIT) return false;
-  u.count += 1;
-  return true;
-}
+// Photo and described estimates share one allowance per person per day:
+// enough for every meal and snack, while capping what one account can cost.
+const DAILY_LIMIT = Number(process.env.PHOTO_ESTIMATES_PER_DAY || 15);
 
 export async function POST(req: Request) {
   const uid = await verifyRequest(req);
@@ -85,9 +74,13 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  if (!allow(uid)) {
+  const left = await spendAllowance("estimateUsage", uid, DAILY_LIMIT);
+  if (left < 0) {
     return NextResponse.json(
-      { error: "You've reached today's limit for estimates. You can still add food by search or by hand." },
+      {
+        error: `You've used today's ${DAILY_LIMIT} photo and described estimates. They reset tomorrow. You can still add food by search, barcode or by hand.`,
+        left: 0,
+      },
       { status: 429 },
     );
   }
@@ -134,6 +127,7 @@ export async function POST(req: Request) {
     }
     const result: EstimateResult = {
       ...parsed,
+      left,
       items: parsed.items.map((i) => ({
         ...i,
         calories: Math.max(0, Math.round(i.calories)),
