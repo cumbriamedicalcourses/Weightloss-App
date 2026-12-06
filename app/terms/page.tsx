@@ -71,5 +71,5 @@ const BODY: Block[] = [
 ];
 
 export default function TermsPage() {
-  return <LegalPage title="Terms of use" updated="2 December 2026" body={BODY} />;
+  return <LegalPage title="Terms of use" updated="6 December 2026" body={BODY} />;
 }

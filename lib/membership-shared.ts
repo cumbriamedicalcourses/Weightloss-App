@@ -11,10 +11,14 @@ export type Offer = "book";
 export const trialDaysFor = (offer?: Offer | null) => (offer === "book" ? BOOK_TRIAL_DAYS : TRIAL_DAYS);
 export const GUARANTEE_DAYS = 30;
 
-/** Prices as shown in the app. Checkout shows the real amount, in the visitor's currency where one is set up. */
+/**
+ * Prices as shown in the app. Checkout shows the real amount, in the visitor's currency where one is set up.
+ * The amounts here must match the live Stripe prices in STRIPE_PRICE_MONTHLY and STRIPE_PRICE_YEARLY.
+ * Planned for later markets (not set up in Stripe yet): US $12.99 / $99.99, EU €10.99 / €89.99.
+ */
 export const PLANS: { id: Plan; name: string; price: string; per: string; note: string }[] = [
-  { id: "monthly", name: "Monthly", price: "£7.99", per: "a month", note: "Cancel at any time" },
-  { id: "yearly", name: "Yearly", price: "£59.99", per: "a year", note: "Works out at £5 a month. Save 37%" },
+  { id: "monthly", name: "Monthly", price: "£9.99", per: "a month", note: "Cancel at any time" },
+  { id: "yearly", name: "Yearly", price: "£79.99", per: "a year", note: "Works out at £6.67 a month. Save 33%" },
 ];
 
 export interface MembershipView {
