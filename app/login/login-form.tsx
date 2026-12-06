@@ -54,7 +54,7 @@ function Form() {
     }
     void run(async () => {
       await auth.resetPassword(email.trim());
-      setNotice("If there is an account for that email, a reset link is on its way.");
+      setNotice("We've sent an email to that address. It can take a few minutes, so check your spam or junk folder too. If there is no account yet, the email says how to make one.");
     });
   }
 
