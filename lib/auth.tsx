@@ -80,6 +80,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await signInWithPopup(firebaseAuth(), new GoogleAuthProvider());
       },
       async resetPassword(email) {
+        // Our own email first: it comes from our mailbox, lands in the inbox
+        // more often, and tells someone without an account how to make one.
+        const res = await fetch("/api/password-reset", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ email }),
+        }).catch(() => null);
+        if (res?.ok) return;
+        if (res?.status === 400) throw Object.assign(new Error("invalid"), { code: "auth/invalid-email" });
+        if (res?.status === 429) throw Object.assign(new Error("limit"), { code: "auth/too-many-requests" });
+        // Not set up or the mailbox failed: Firebase's own email instead.
         await sendPasswordResetEmail(firebaseAuth(), email);
       },
       async signOut() {
