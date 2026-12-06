@@ -36,7 +36,7 @@ function mealForNow(): Meal {
 }
 
 /** Shrinks a camera photo in the browser so uploads are quick on mobile data. */
-async function shrink(file: File, maxSide = 1280): Promise<string> {
+export async function shrink(file: File, maxSide = 1280): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");

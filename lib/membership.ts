@@ -159,3 +159,8 @@ export async function saveSubscription(sub: Stripe.Subscription, uidHint?: strin
 export function siteUrl(req: Request) {
   return process.env.SITE_URL || new URL(req.url).origin;
 }
+
+/** The site owner, listed in OWNER_EMAILS, who can open owner-only tools such as the model test. */
+export async function isOwner(uid: string) {
+  return emailListed(uid, "OWNER_EMAILS");
+}
