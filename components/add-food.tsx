@@ -36,7 +36,7 @@ function mealForNow(): Meal {
 }
 
 /** Shrinks a camera photo in the browser so uploads are quick on mobile data. */
-async function shrink(file: File, maxSide = 1280): Promise<string> {
+export async function shrink(file: File, maxSide = 1280): Promise<string> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -682,6 +682,13 @@ function PhotoTab({
             </>
           ) : null}
           {result.notes ? <p className="text-sm text-muted">{result.notes}</p> : null}
+          {typeof result.left === "number" && result.left <= 5 ? (
+            <p className="text-sm text-muted">
+              {result.left === 0
+                ? "That was your last photo or described estimate for today. They reset tomorrow."
+                : `${result.left} photo or described ${result.left === 1 ? "estimate" : "estimates"} left today.`}
+            </p>
+          ) : null}
           <div className="flex gap-3">
             <button
               type="button"
