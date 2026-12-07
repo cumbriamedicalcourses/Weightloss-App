@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { admin } from "@/lib/admin";
 import { getMembership, priceFor, siteUrl, stripe } from "@/lib/membership";
 import { trialDaysFor, type Plan } from "@/lib/membership-shared";
+import { noteInvitedTrial, referrerOf } from "@/lib/referrals";
 import { verifyRequest } from "@/lib/verify-token";
 
 /**
  * Starts Stripe Checkout for the chosen plan. The card is taken at the start
  * and the first payment comes when the free trial ends (7 days, or 30 for book
- * owners), unless the person has had a free trial before.
+ * owners and friends invited by a member), unless the person has had a free trial before.
  */
 export async function POST(req: Request) {
   const uid = await verifyRequest(req);
@@ -15,17 +16,19 @@ export async function POST(req: Request) {
 
   const s = stripe();
   const a = admin();
-  const body = (await req.json().catch(() => ({}))) as { plan?: Plan; offer?: string };
+  const body = (await req.json().catch(() => ({}))) as { plan?: Plan; offer?: string; invite?: string };
   const plan: Plan = body.plan === "yearly" ? "yearly" : "monthly";
   const price = priceFor(plan);
-  // Book owners get a longer free trial. Still only one free trial per person.
-  const trialDays = trialDaysFor(body.offer === "book" ? "book" : null);
   if (!s || !a || !price) {
     return NextResponse.json({ error: "Payments are not set up yet. Please try again later." }, { status: 503 });
   }
 
   try {
-    const [m, user] = await Promise.all([getMembership(uid), a.auth.getUser(uid)]);
+    const [m, user, inviter] = await Promise.all([getMembership(uid), a.auth.getUser(uid), referrerOf(body.invite)]);
+    // A member's invite counts only for someone starting their first membership, and never for themselves.
+    const referrer = inviter && inviter !== uid && !m.trialUsed ? inviter : null;
+    // Book owners and invited friends get a longer free trial. Still only one free trial per person.
+    const trialDays = trialDaysFor(body.offer === "book" ? "book" : referrer ? "friend" : null);
     const base = siteUrl(req);
     const session = await s.checkout.sessions.create({
       mode: "subscription",
@@ -33,15 +36,19 @@ export async function POST(req: Request) {
       client_reference_id: uid,
       ...(m.customerId ? { customer: m.customerId } : { customer_email: user.email ?? undefined }),
       subscription_data: {
-        metadata: { uid },
+        metadata: {
+          uid,
+          ...(body.offer === "book" ? { offer: "book" } : {}),
+          ...(referrer ? { referrer } : {}),
+        },
         ...(m.trialUsed ? {} : { trial_period_days: trialDays }),
-        ...(body.offer === "book" ? { metadata: { uid, offer: "book" } } : {}),
       },
       payment_method_collection: "always",
       allow_promotion_codes: true,
       success_url: `${base}/journal/membership?welcome=1`,
       cancel_url: `${base}/journal/membership`,
     });
+    if (referrer) await noteInvitedTrial(uid, referrer).catch(() => undefined);
     return NextResponse.json({ url: session.url });
   } catch (err) {
     console.error("Checkout could not start:", (err as Error).message);

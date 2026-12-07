@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { saveSubscription, stripe } from "@/lib/membership";
+import { creditReferrer } from "@/lib/referrals";
 
 /**
  * Stripe calls this address whenever a membership starts, renews, changes or
@@ -34,6 +35,10 @@ export async function POST(req: Request) {
       case "customer.subscription.paused":
       case "customer.subscription.resumed":
         await saveSubscription(event.data.object);
+        break;
+      case "invoice.paid":
+        // An invited friend's first payment earns the member who invited them a credit.
+        await creditReferrer(event.data.object);
         break;
     }
   } catch (err) {

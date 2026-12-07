@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import MembershipOffer from "@/components/membership-offer";
 import { Icon } from "@/components/icons";
+import InviteCard from "@/components/invite-card";
 import { GUARANTEE_DAYS, PLANS } from "@/lib/membership-shared";
 import { CONTACT_EMAIL } from "@/components/legal-page";
 import { useMembership } from "@/lib/use-membership";
@@ -104,6 +105,7 @@ function Status() {
           .
         </p>
       </section>
+      {native ? null : <InviteCard />}
       <Link href="/journal" className="btn mt-4 w-full">Go to today</Link>
     </>
   );

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import LegalPage, { CONTACT_EMAIL } from "@/components/legal-page";
 import type { Block } from "@/lib/articles";
-import { BOOK_TRIAL_DAYS, GUARANTEE_DAYS, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
+import { BOOK_TRIAL_DAYS, FRIEND_TRIAL_DAYS, GUARANTEE_DAYS, PLANS, REFERRAL_CAP, REFERRAL_CREDIT, TRIAL_DAYS } from "@/lib/membership-shared";
 
 export const metadata: Metadata = {
   title: "Terms of use",
@@ -37,6 +37,13 @@ const BODY: Block[] = [
     "If a payment fails, we will try again for a short time. If it still fails, the journal is locked until the membership is paid. Your entries are kept and you can still download or delete them.",
     "Deleting your account does not cancel your membership by itself. Please cancel it first on the Membership page.",
   ] },
+  { h: "Invite a friend" },
+  { list: [
+    `Members can share their own invite link from the Membership page. A friend who starts their first membership through it gets a ${FRIEND_TRIAL_DAYS}-day free trial instead of ${TRIAL_DAYS} days. It replaces the standard trial and cannot be added to another trial offer.`,
+    `When your friend makes their first payment, you get ${REFERRAL_CREDIT.label} credit on your membership, which is taken off your next payment. It has no cash value and cannot be exchanged.`,
+    `You can earn up to ${REFERRAL_CAP} credits in any 12 months. Inviting yourself, using made-up accounts, or posting your link in adverts or on coupon sites does not count, and we may remove credit given in those ways.`,
+    "If your friend's first payment is refunded, we may take back the credit it earned. We may change or end the invite scheme, but credit you have already earned stays on your account.",
+  ] },
   { h: "The iPhone and Android apps" },
   { list: [
     "The apps are free to download and use the same account and membership as the website. Memberships are bought on our website only and cannot be bought in the apps.",
@@ -71,5 +78,5 @@ const BODY: Block[] = [
 ];
 
 export default function TermsPage() {
-  return <LegalPage title="Terms of use" updated="6 December 2026" body={BODY} />;
+  return <LegalPage title="Terms of use" updated="7 December 2026" body={BODY} />;
 }
