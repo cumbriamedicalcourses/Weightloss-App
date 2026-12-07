@@ -3,6 +3,8 @@ import { admin } from "@/lib/admin";
 import { getMembership, priceFor, siteUrl, stripe } from "@/lib/membership";
 import { trialDaysFor, type Plan } from "@/lib/membership-shared";
 import { noteInvitedTrial, referrerOf } from "@/lib/referrals";
+import { noteGymSignup } from "@/lib/affiliates";
+import { gymBySlug } from "@/lib/gyms";
 import { verifyRequest } from "@/lib/verify-token";
 
 /**
@@ -16,7 +18,7 @@ export async function POST(req: Request) {
 
   const s = stripe();
   const a = admin();
-  const body = (await req.json().catch(() => ({}))) as { plan?: Plan; offer?: string; invite?: string };
+  const body = (await req.json().catch(() => ({}))) as { plan?: Plan; offer?: string; invite?: string; gym?: string };
   const plan: Plan = body.plan === "yearly" ? "yearly" : "monthly";
   const price = priceFor(plan);
   if (!s || !a || !price) {
@@ -26,9 +28,13 @@ export async function POST(req: Request) {
   try {
     const [m, user, inviter] = await Promise.all([getMembership(uid), a.auth.getUser(uid), referrerOf(body.invite)]);
     // A member's invite counts only for someone starting their first membership, and never for themselves.
-    const referrer = inviter && inviter !== uid && !m.trialUsed ? inviter : null;
+    // A partner gym's page counts for someone starting their first membership. It takes the place
+    // of a friend's invite, so one sign-up never earns both a gym commission and a friend's credit.
+    const gymPage = gymBySlug(body.gym);
+    const gym = gymPage && gymPage.active !== false && !m.trialUsed ? gymPage : null;
+    const referrer = !gym && inviter && inviter !== uid && !m.trialUsed ? inviter : null;
     // Book owners and invited friends get a longer free trial. Still only one free trial per person.
-    const trialDays = trialDaysFor(body.offer === "book" ? "book" : referrer ? "friend" : null);
+    const trialDays = trialDaysFor(body.offer === "book" ? "book" : referrer || gym ? "friend" : null);
     const base = siteUrl(req);
     const session = await s.checkout.sessions.create({
       mode: "subscription",
@@ -40,6 +46,7 @@ export async function POST(req: Request) {
           uid,
           ...(body.offer === "book" ? { offer: "book" } : {}),
           ...(referrer ? { referrer } : {}),
+          ...(gym ? { gym: gym.slug } : {}),
         },
         ...(m.trialUsed ? {} : { trial_period_days: trialDays }),
       },
@@ -49,6 +56,7 @@ export async function POST(req: Request) {
       cancel_url: `${base}/journal/membership`,
     });
     if (referrer) await noteInvitedTrial(uid, referrer).catch(() => undefined);
+    if (gym) await noteGymSignup(uid, gym.slug).catch(() => undefined);
     return NextResponse.json({ url: session.url });
   } catch (err) {
     console.error("Checkout could not start:", (err as Error).message);

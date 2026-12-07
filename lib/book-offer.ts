@@ -53,3 +53,25 @@ export function savedInvite(): string | null {
     return null;
   }
 }
+
+const GYM_KEY = "wlj-gym";
+
+/** Remembers the gym page the person came through (myweightlossjournal.com/gym/SLUG). */
+export function saveGym(slug: string) {
+  if (!/^[a-z0-9-]{2,40}$/.test(slug)) return;
+  try {
+    localStorage.setItem(GYM_KEY, JSON.stringify({ slug, at: Date.now() }));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function savedGym(): string | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(GYM_KEY) ?? "null") as { slug?: string; at?: number } | null;
+    if (!v?.slug || !v.at || Date.now() - v.at > KEEP_MS) return null;
+    return v.slug;
+  } catch {
+    return null;
+  }
+}

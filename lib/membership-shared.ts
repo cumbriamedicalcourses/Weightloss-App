@@ -19,7 +19,7 @@ export const trialDaysFor = (offer?: Offer | null) =>
  * once the friend makes their first payment. At most REFERRAL_CAP credits in any 12 months.
  */
 export const REFERRAL_CREDIT = { pence: 500, label: "£5" };
-export const REFERRAL_CAP = 12;
+export const REFERRAL_CAP = 16;
 
 /** The invite page for a member's code. */
 export const inviteLink = (code: string) => `https://myweightlossjournal.com/join/${code}`;

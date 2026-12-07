@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { saveSubscription, stripe } from "@/lib/membership";
 import { creditReferrer } from "@/lib/referrals";
+import { recordGymPayment, recordGymRefund } from "@/lib/affiliates";
 
 /**
  * Stripe calls this address whenever a membership starts, renews, changes or
@@ -38,7 +39,13 @@ export async function POST(req: Request) {
         break;
       case "invoice.paid":
         // An invited friend's first payment earns the member who invited them a credit.
+        // A partner gym's member's payment earns the gym its commission.
         await creditReferrer(event.data.object);
+        await recordGymPayment(event.data.object);
+        break;
+      case "charge.refunded":
+        // Nothing is paid to a gym on money that was refunded.
+        await recordGymRefund(event.data.object);
         break;
     }
   } catch (err) {

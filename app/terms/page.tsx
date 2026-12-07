@@ -44,6 +44,11 @@ const BODY: Block[] = [
     `You can earn up to ${REFERRAL_CAP} credits in any 12 months. Inviting yourself, using made-up accounts, or posting your link in adverts or on coupon sites does not count, and we may remove credit given in those ways.`,
     "If your friend's first payment is refunded, we may take back the credit it earned. We may change or end the invite scheme, but credit you have already earned stays on your account.",
   ] },
+  { h: "Gym partner offers" },
+  { list: [
+    `Some gyms have their own page on our website, usually reached from a poster at the gym. Starting your first membership through it gives you a ${FRIEND_TRIAL_DAYS}-day free trial instead of ${TRIAL_DAYS} days. Everything else in these terms applies in the same way.`,
+    "The gym receives a share of the membership payments made through its page. It does not see your journal, your weight or any other information you enter.",
+  ] },
   { h: "The iPhone and Android apps" },
   { list: [
     "The apps are free to download and use the same account and membership as the website. Memberships are bought on our website only and cannot be bought in the apps.",
