@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { GUARANTEE_DAYS, PLANS, trialDaysFor, type Plan } from "@/lib/membership-shared";
-import { hasBookOffer } from "@/lib/book-offer";
+import { hasBookOffer, savedGym, savedInvite } from "@/lib/book-offer";
+import { gymBySlug } from "@/lib/gyms";
 import { useMembership } from "@/lib/use-membership";
 import { useAuth } from "@/lib/auth";
 import { useNativeApp } from "@/lib/native";
@@ -56,7 +57,11 @@ function PlansOffer({ locked }: { locked: boolean }) {
   const trial = view?.trialAvailable ?? true;
   // Book owners who came through myweightlossjournal.com/book get a longer trial.
   const [book] = useState(hasBookOffer);
-  const trialDays = trialDaysFor(book ? "book" : null);
+  // People who came through a member's invite link (/join/CODE) get a month free too.
+  const [friend] = useState(() => Boolean(savedInvite()));
+  // People who came through a partner gym's page (/gym/SLUG) get a month free too.
+  const [gym] = useState(() => gymBySlug(savedGym()));
+  const trialDays = trialDaysFor(book ? "book" : friend || gym ? "friend" : null);
   // The first payment date, worked out once when the page opens.
   const [firstCharge] = useState(() =>
     new Date(Date.now() + trialDays * 86_400_000).toLocaleDateString(undefined, { day: "numeric", month: "long" }),
@@ -65,7 +70,7 @@ function PlansOffer({ locked }: { locked: boolean }) {
   return (
     <section aria-label="Membership plans">
       <p className="text-sm font-semibold uppercase tracking-[0.14em] text-clay">
-        {book && trial ? "Book owners' offer" : locked ? "Your plan is ready" : "Membership"}
+        {book && trial ? "Book owners' offer" : gym && trial ? `${gym.name} members' offer` : friend && trial ? "A friend's invite" : locked ? "Your plan is ready" : "Membership"}
       </p>
       <h1 className="mt-2 font-display text-3xl text-ink">
         {trial ? `Start your ${trialDays}-day free trial` : "Choose your membership"}

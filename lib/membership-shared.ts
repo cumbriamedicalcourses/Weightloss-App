@@ -6,9 +6,33 @@ export const TRIAL_DAYS = 7;
 /** Longer free trial for people who bought the paperback and came through the QR code on its cover (myweightlossjournal.com/book). */
 export const BOOK_TRIAL_DAYS = 30;
 
-export type Offer = "book";
+/** Free trial for someone who joins through a member's invite link (myweightlossjournal.com/join/CODE). */
+export const FRIEND_TRIAL_DAYS = 30;
 
-export const trialDaysFor = (offer?: Offer | null) => (offer === "book" ? BOOK_TRIAL_DAYS : TRIAL_DAYS);
+export type Offer = "book" | "friend";
+
+export const trialDaysFor = (offer?: Offer | null) =>
+  offer === "book" ? BOOK_TRIAL_DAYS : offer === "friend" ? FRIEND_TRIAL_DAYS : TRIAL_DAYS;
+
+/**
+ * Invite a friend: the member gets this much off their next payment, as Stripe account credit,
+ * once the friend makes their first payment. At most REFERRAL_CAP credits in any 12 months.
+ */
+export const REFERRAL_CREDIT = { pence: 500, label: "£5" };
+export const REFERRAL_CAP = 16;
+
+/** The invite page for a member's code. */
+export const inviteLink = (code: string) => `https://myweightlossjournal.com/join/${code}`;
+
+/** What a member sees about their invites. `available` is false for people without a paid or trial membership. */
+export interface ReferralView {
+  available: boolean;
+  code?: string;
+  /** Friends whose first payment earned the member a credit. */
+  credited: number;
+  /** Friends who have started a free trial through the link and not paid yet. */
+  waiting: number;
+}
 export const GUARANTEE_DAYS = 30;
 
 /**
