@@ -45,7 +45,47 @@ export const PLANS: { id: Plan; name: string; price: string; per: string; note: 
   { id: "yearly", name: "Yearly", price: "£79.99", per: "a year", note: "Works out at £6.67 a month. Save 33%" },
 ];
 
+/**
+ * January launch offer: the yearly plan's first year at £59.99 instead of £79.99 for anyone who starts
+ * a yearly membership between these dates (UK time). It switches itself on and off by date, and only
+ * when the Stripe coupon is set up (STRIPE_LAUNCH_COUPON). Renewals are at the normal yearly price.
+ */
+export const LAUNCH_OFFER = {
+  from: "2026-12-26",
+  until: "2027-01-31",
+  untilLabel: "31 January",
+  price: "£59.99",
+  saving: "£20",
+};
+
+/** Whether today is inside the offer's dates. UK winter time is UTC, so the dates are read as UTC days. */
+export function launchDatesActive(now = Date.now()) {
+  return now >= Date.parse(`${LAUNCH_OFFER.from}T00:00:00Z`) && now <= Date.parse(`${LAUNCH_OFFER.until}T23:59:59Z`);
+}
+
+/** One sentence about the offer, for pages that list the prices. */
+export const LAUNCH_OFFER_LINE = `Launch offer: start a yearly membership by ${LAUNCH_OFFER.untilLabel} and your first year is ${LAUNCH_OFFER.price}. After that it renews at £79.99 a year until you cancel.`;
+
+/** The plans to show, with the yearly plan's launch price while the offer runs. */
+export function plansFor(launch: boolean): typeof PLANS {
+  if (!launch) return PLANS;
+  return PLANS.map((p) =>
+    p.id === "yearly"
+      ? {
+          ...p,
+          price: LAUNCH_OFFER.price,
+          per: "for your first year",
+          note: `Start by ${LAUNCH_OFFER.untilLabel}. Then £79.99 a year`,
+        }
+      : p,
+  );
+}
+
 export interface MembershipView {
+  /** True while the yearly launch offer can be taken at checkout. */
+  launchOffer: boolean;
+  /** The person's own yearly membership was started on the launch offer. */
+  onLaunchOffer: boolean;
   /** False until membership is switched on, when everyone has full access. */
   required: boolean;
   access: boolean;

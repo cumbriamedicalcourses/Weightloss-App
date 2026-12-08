@@ -57,7 +57,12 @@ function Status() {
   }
 
   const plan = PLANS.find((p) => p.id === view.plan);
-  const price = plan ? `${plan.price} ${plan.per}` : "your plan";
+  const price =
+    view.plan === "yearly" && view.onLaunchOffer && view.status === "trialing"
+      ? "£59.99 for your first year (launch offer), then £79.99 a year"
+      : plan
+        ? `${plan.price} ${plan.per}`
+        : "your plan";
   let line: string;
   if (native) {
     if (view.status === "trialing" && view.trialEnd) line = `Your free trial runs until ${longDate(view.trialEnd)}.`;

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { FACEBOOK_GROUP } from "@/lib/challenge";
 import { Icon, type IconName } from "@/components/icons";
-import { GUARANTEE_DAYS, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
+import { GUARANTEE_DAYS, LAUNCH_OFFER_LINE, TRIAL_DAYS, plansFor } from "@/lib/membership-shared";
+import { launchOfferLive } from "@/lib/membership";
 import { Logo } from "@/components/logo";
 import { AppTourPlayer } from "@/components/app-tour";
 import { APP_TOUR_MINUTES, APP_TOUR_VIDEO } from "@/lib/app-tour";
@@ -116,7 +117,11 @@ function BookAndPhone() {
   );
 }
 
+// Built again every hour, so the January launch price appears and goes on its own.
+export const revalidate = 3600;
+
 export default function Home() {
+  const launch = launchOfferLive();
   return (
     <>
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5">
@@ -234,10 +239,12 @@ export default function Home() {
               Every feature is included in both plans. Cancel before your free week ends and you pay nothing.
             </p>
             <div className="mt-8 grid gap-4 md:max-w-3xl md:grid-cols-2">
-              {PLANS.map((p) => (
+              {plansFor(launch).map((p) => (
                 <div key={p.id} className={`relative rounded-2xl border-2 p-6 ${p.id === "yearly" ? "border-leaf" : "border-line"}`}>
                   {p.id === "yearly" ? (
-                    <span className="absolute -top-3 left-6 rounded-full bg-clay px-3 py-0.5 text-xs font-semibold text-white">Best value</span>
+                    <span className="absolute -top-3 left-6 rounded-full bg-clay px-3 py-0.5 text-xs font-semibold text-white">
+                      {launch ? "Launch offer" : "Best value"}
+                    </span>
                   ) : null}
                   <p className="font-semibold text-ink">{p.name}</p>
                   <p className="mt-2">
@@ -248,6 +255,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
+            {launch ? <p className="mt-4 max-w-2xl text-sm text-muted">{LAUNCH_OFFER_LINE}</p> : null}
             <ul className="mt-6 space-y-2 text-ink">
               {[
                 `${TRIAL_DAYS}-day free trial, then your chosen plan`,

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { admin } from "@/lib/admin";
-import { getMembership, priceFor, siteUrl, stripe } from "@/lib/membership";
+import { getMembership, launchOfferLive, priceFor, siteUrl, stripe } from "@/lib/membership";
 import { trialDaysFor, type Plan } from "@/lib/membership-shared";
 import { noteInvitedTrial, referrerOf } from "@/lib/referrals";
 import { noteGymSignup } from "@/lib/affiliates";
@@ -36,6 +36,11 @@ export async function POST(req: Request) {
     // Book owners and invited friends get a longer free trial. Still only one free trial per person.
     const trialDays = trialDaysFor(body.offer === "book" ? "book" : referrer || gym ? "friend" : null);
     const base = siteUrl(req);
+    // The January launch offer: the yearly plan's first year at £59.99, through a Stripe coupon that
+    // takes £20 off. It lasts 3 months from sign-up, which covers the first yearly payment after any
+    // free trial (up to 30 days) but not the renewal a year later. Checkout allows either a coupon or
+    // a promotion code box, not both, so the box is hidden while the offer applies.
+    const launch = plan === "yearly" && launchOfferLive();
     const session = await s.checkout.sessions.create({
       mode: "subscription",
       line_items: [{ price, quantity: 1 }],
@@ -47,11 +52,14 @@ export async function POST(req: Request) {
           ...(body.offer === "book" ? { offer: "book" } : {}),
           ...(referrer ? { referrer } : {}),
           ...(gym ? { gym: gym.slug } : {}),
+          ...(launch ? { launch: "1" } : {}),
         },
         ...(m.trialUsed ? {} : { trial_period_days: trialDays }),
       },
       payment_method_collection: "always",
-      allow_promotion_codes: true,
+      ...(launch
+        ? { discounts: [{ coupon: process.env.STRIPE_LAUNCH_COUPON as string }] }
+        : { allow_promotion_codes: true }),
       success_url: `${base}/journal/membership?welcome=1`,
       cancel_url: `${base}/journal/membership`,
     });
