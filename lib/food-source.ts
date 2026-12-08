@@ -5,7 +5,7 @@ import type { Entry, Favourite } from "./types";
  * when a food is logged again from Recent, Favourites, a saved meal or
  * "copy yesterday", so anyone can see and check the source of a number.
  */
-export type FoodOrigin = "usda" | "label" | "cofid" | "ai" | "you" | "typical" | "plan" | "mixed";
+export type FoodOrigin = "usda" | "label" | "photolabel" | "cofid" | "ai" | "you" | "typical" | "plan" | "mixed";
 
 export interface SourceTag {
   label: string;
@@ -18,6 +18,7 @@ export interface SourceTag {
 const TAGS: Record<FoodOrigin, Omit<SourceTag, "href">> = {
   usda: { label: "USDA", title: "From the USDA FoodData Central database" },
   label: { label: "Product label", title: "From the product's nutrition label, via Open Food Facts" },
+  photolabel: { label: "Product label", title: "From the product's nutrition label, read from your photo and checked by you" },
   cofid: { label: "UK food tables", title: "From McCance and Widdowson's Composition of Foods (CoFID), the UK's official food tables" },
   ai: { label: "AI estimate", title: "Estimated by AI from a description or photo, then checked by you" },
   you: { label: "Your entry", title: "A figure you typed in yourself" },

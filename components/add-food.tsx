@@ -7,8 +7,9 @@ import { store } from "@/lib/store";
 import { addDays, dayKey } from "@/lib/dates";
 import { servingOf } from "@/lib/saved-meals";
 import { sourceFields, sourceTag, type FoodOrigin } from "@/lib/food-source";
-import type { Entry, EstimateItem, EstimateResult, Favourite, FoodResult, Macros, Meal, SavedMeal } from "@/lib/types";
+import type { Entry, EstimateItem, EstimateResult, Favourite, FoodResult, Macros, Meal, MyFood, SavedMeal } from "@/lib/types";
 import BarcodeScanner from "./barcode-scanner";
+import LabelFood from "./label-food";
 import Sheet from "./sheet";
 
 const MEALS: { id: Meal; label: string }[] = [
@@ -58,6 +59,7 @@ export default function AddFood({ date, onClose }: { date: string; onClose: () =
   const [recent, setRecent] = useState<Entry[] | null>(null);
   const favourites = useMemo(() => profile?.favourites ?? [], [profile]);
   const savedMeals = useMemo(() => profile?.savedMeals ?? [], [profile]);
+  const myFoods = useMemo(() => profile?.myFoods ?? [], [profile]);
 
   // The last month of entries feeds the Recent tab.
   useEffect(() => {
@@ -83,7 +85,7 @@ export default function AddFood({ date, onClose }: { date: string; onClose: () =
       headers: { ...init.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Something went wrong. Please try again.");
+    if (!res.ok) throw Object.assign(new Error(data.error || "Something went wrong. Please try again."), { data });
     return data;
   }
 
@@ -158,7 +160,15 @@ export default function AddFood({ date, onClose }: { date: string; onClose: () =
           onDone={onClose}
         />
       ) : null}
-      {shown === "search" ? <SearchTab call={call} save={(i) => save([i], "search")} /> : null}
+      {shown === "search" ? (
+        <SearchTab
+          call={call}
+          save={(i) => save([i], "search")}
+          myFoods={myFoods}
+          // A food added again with the same barcode replaces the older one.
+          saveMyFood={(f) => void store.setMyFoods(user.uid, [f, ...myFoods.filter((x) => x.id !== f.id && (!f.barcode || x.barcode !== f.barcode))].slice(0, 200))}
+        />
+      ) : null}
       {shown === "describe" ? <PhotoTab mode="describe" call={call} save={(i) => save(i, "describe")} /> : null}
       {shown === "photo" ? <PhotoTab mode="photo" call={call} save={(i) => save(i, "photo")} /> : null}
       {shown === "manual" ? <ManualTab save={(i) => save([i], "manual")} /> : null}
@@ -350,7 +360,17 @@ function RecentTab({
   );
 }
 
-function SearchTab({ call, save }: { call: Call; save: (i: Item) => Promise<void> }) {
+function SearchTab({
+  call,
+  save,
+  myFoods,
+  saveMyFood,
+}: {
+  call: Call;
+  save: (i: Item) => Promise<void>;
+  myFoods: MyFood[];
+  saveMyFood: (f: MyFood) => void;
+}) {
   const [q, setQ] = useState("");
   const [foods, setFoods] = useState<FoodResult[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -358,6 +378,11 @@ function SearchTab({ call, save }: { call: Call; save: (i: Item) => Promise<void
   const [picked, setPicked] = useState<FoodResult | null>(null);
   const [grams, setGrams] = useState("100");
   const [scanning, setScanning] = useState(false);
+  const [missing, setMissing] = useState<string | null>(null);
+  const [labelFor, setLabelFor] = useState<{ barcode?: string } | null>(null);
+  const [brands, setBrands] = useState<{ q: string; foods: FoodResult[] } | null>(null);
+  const [brandBusy, setBrandBusy] = useState(false);
+  const [brandError, setBrandError] = useState("");
 
   function choose(f: FoodResult) {
     setPicked(f);
@@ -366,15 +391,33 @@ function SearchTab({ call, save }: { call: Call; save: (i: Item) => Promise<void
 
   async function lookUp(code: string) {
     setScanning(false);
-    setBusy(true);
     setError("");
+    setMissing(null);
+    // Foods the person added from a label are found first, without asking the database.
+    const own = myFoods.find((f) => f.barcode === code);
+    if (own) return choose(own);
+    setBusy(true);
     try {
       const data = (await call(`/api/barcode?code=${code}`)) as { food: FoodResult };
       choose(data.food);
     } catch (err) {
-      setError((err as Error).message);
+      if ((err as Error & { data?: { missing?: boolean } }).data?.missing) setMissing(code);
+      else setError((err as Error).message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function searchBrands(term: string) {
+    setBrandBusy(true);
+    setBrandError("");
+    try {
+      const data = (await call(`/api/foods/brands?q=${encodeURIComponent(term)}`)) as { foods: FoodResult[] };
+      setBrands({ q: term, foods: data.foods });
+    } catch (err) {
+      setBrandError((err as Error).message);
+    } finally {
+      setBrandBusy(false);
     }
   }
 
@@ -402,8 +445,25 @@ function SearchTab({ call, save }: { call: Call; save: (i: Item) => Promise<void
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
+  if (labelFor) {
+    return (
+      <LabelFood
+        call={call}
+        barcode={labelFor.barcode}
+        onCancel={() => setLabelFor(null)}
+        onSaved={(food) => {
+          saveMyFood(food);
+          setLabelFor(null);
+          setMissing(null);
+          choose(food);
+        }}
+      />
+    );
+  }
+
   if (picked) {
     const g = Number(grams) || 0;
+    const unit = picked.unit ?? "g";
     const calories = Math.round((picked.kcalPer100g * g) / 100);
     const scale = (per100?: number) => (per100 === undefined ? undefined : Math.round(per100 * g) / 100);
     const macros: Macros = {
@@ -415,11 +475,11 @@ function SearchTab({ call, save }: { call: Call; save: (i: Item) => Promise<void
       <div className="space-y-4">
         <div>
           <p className="font-semibold text-ink">{picked.name}</p>
-          <p className="text-sm text-muted">{picked.kcalPer100g} kcal per 100 g</p>
+          <p className="text-sm text-muted">{picked.kcalPer100g} kcal per 100 {unit}</p>
           <SourceNote food={picked} />
         </div>
         <div>
-          <label className="label" htmlFor="grams">Amount in grams</label>
+          <label className="label" htmlFor="grams">Amount in {unit === "ml" ? "millilitres" : "grams"}</label>
           <input id="grams" className="field" inputMode="decimal" value={grams} onChange={(e) => setGrams(e.target.value)} />
         </div>
         {picked.measures.length ? (
@@ -431,7 +491,7 @@ function SearchTab({ call, save }: { call: Call; save: (i: Item) => Promise<void
                 className="min-h-10 rounded-full border border-line bg-card px-3.5 text-sm text-ink hover:border-leaf"
                 onClick={() => setGrams(String(Math.round(m.grams)))}
               >
-                {m.label} · {Math.round(m.grams)} g
+                {m.label} · {Math.round(m.grams)} {unit}
               </button>
             ))}
           </div>
@@ -446,7 +506,7 @@ function SearchTab({ call, save }: { call: Call; save: (i: Item) => Promise<void
             type="button"
             className="btn flex-1"
             disabled={g <= 0}
-            onClick={() => void save({ name: picked.name, calories, portion: `${g} g`, ...macros, ...searchSource(picked) })}
+            onClick={() => void save({ name: picked.name, calories, portion: `${g} ${unit}`, ...macros, ...searchSource(picked) })}
           >
             Add to journal
           </button>
@@ -458,6 +518,17 @@ function SearchTab({ call, save }: { call: Call; save: (i: Item) => Promise<void
   if (scanning) return <BarcodeScanner onCode={(code) => void lookUp(code)} onCancel={() => setScanning(false)} />;
 
   const term = q.trim();
+  const words = term.toLowerCase().split(/\s+/).filter(Boolean);
+  const mine = term.length >= 2 ? myFoods.filter((f) => words.every((w) => f.name.toLowerCase().includes(w))).slice(0, 5) : [];
+  const shown = term.length >= 2 && foods ? foods : [];
+  const groups = [
+    { title: "Your foods", items: mine },
+    { title: "UK food tables", items: shown.filter((f) => f.origin === "cofid") },
+    { title: "More foods (USDA)", items: shown.filter((f) => f.origin !== "cofid") },
+    ...(brands && brands.q === term ? [{ title: "Shop brands (Open Food Facts)", items: brands.foods }] : []),
+  ].filter((g) => g.items.length);
+  const brandsDone = brands?.q === term;
+
   return (
     <div className="space-y-4">
       <button type="button" className="btn-quiet w-full" onClick={() => setScanning(true)}>
@@ -466,40 +537,70 @@ function SearchTab({ call, save }: { call: Call; save: (i: Item) => Promise<void
         </svg>
         Scan a barcode
       </button>
-      <div>
+      {missing ? (
+        <div className="rounded-xl bg-leaf-soft px-3.5 py-3 text-sm text-ink">
+          <p>Barcode {missing} isn&apos;t in the database yet. Add it from a photo of the nutrition label and it will be found next time you scan it.</p>
+          <button type="button" className="btn mt-3 w-full" onClick={() => setLabelFor({ barcode: missing })}>
+            Add it from the label
+          </button>
+        </div>
+      ) : null}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (term.length >= 3 && !brandsDone) void searchBrands(term);
+        }}
+      >
         <label className="label" htmlFor="food-search">Search for a food</label>
         <input
           id="food-search"
           className="field"
-          placeholder="For example, porridge"
+          placeholder="For example, porridge or Heinz beans"
           autoComplete="off"
+          enterKeyHint="search"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setBrandError("");
+          }}
         />
-      </div>
+      </form>
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {busy && !foods ? <p className="text-sm text-muted" role="status">Looking it up…</p> : null}
-      {term.length >= 2 && foods && !foods.length && !busy && !error ? (
-        <p className="text-sm text-muted">
-          No match for “{term}”. Try a simpler name, or use Type it in.
-        </p>
+      {term.length >= 2 && foods && !groups.length && !busy && !error ? (
+        <p className="text-sm text-muted">No match for “{term}” in the food tables. Try a simpler name, or search shop brands below.</p>
       ) : null}
-      {term.length >= 2 && foods?.length ? (
-        <ul className="card divide-y divide-line overflow-hidden">
-          {foods.map((f) => (
-            <li key={f.id}>
-              <button
-                type="button"
-                className="flex w-full items-baseline justify-between gap-3 px-4 py-3 text-left hover:bg-leaf-soft"
-                onClick={() => choose(f)}
-              >
-                <span className="text-ink">{f.name}</span>
-                <span className="shrink-0 text-sm tabular-nums text-muted">{f.kcalPer100g} / 100 g</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+      {groups.map((g) => (
+        <section key={g.title}>
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted">{g.title}</h3>
+          <ul className="card mt-2 divide-y divide-line overflow-hidden">
+            {g.items.map((f) => (
+              <li key={f.id}>
+                <button
+                  type="button"
+                  className="flex w-full items-baseline justify-between gap-3 px-4 py-3 text-left hover:bg-leaf-soft"
+                  onClick={() => choose(f)}
+                >
+                  <span className="text-ink">{f.name}</span>
+                  <span className="shrink-0 text-sm tabular-nums text-muted">{f.kcalPer100g} / 100 {f.unit ?? "g"}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {term.length >= 3 && !brandsDone ? (
+        <button type="button" className="btn-quiet w-full" disabled={brandBusy} onClick={() => void searchBrands(term)}>
+          {brandBusy ? "Searching shop brands…" : `Search shop brands for “${term}”`}
+        </button>
       ) : null}
+      {brandsDone && !brands?.foods.length ? <p className="text-sm text-muted">No shop brands found for “{term}”. Try the brand name and product, or scan the barcode.</p> : null}
+      {brandError ? <ErrorNote>{brandError}</ErrorNote> : null}
+      {missing ? null : (
+        <button type="button" className="w-full min-h-11 text-sm font-semibold text-leaf" onClick={() => setLabelFor({})}>
+          Can&apos;t find it? Add it from the label
+        </button>
+      )}
     </div>
   );
 }
@@ -776,8 +877,9 @@ function ManualTab({ save }: { save: (i: Item) => Promise<void> }) {
   );
 }
 
-/** Search results come from USDA; barcode results from the product label on Open Food Facts. */
+/** Where a search or scan result came from. Results without an origin are from USDA. */
 function searchSource(food: FoodResult): Pick<Item, "origin" | "ref"> {
+  if (food.origin) return { origin: food.origin, ref: food.ref };
   return food.id.startsWith("barcode-")
     ? { origin: "label", ref: food.id.slice("barcode-".length) }
     : { origin: "usda", ref: food.id };
@@ -789,7 +891,8 @@ function SourceNote({ food }: { food: FoodResult }) {
   if (!tag) return null;
   return (
     <p className="mt-1 text-xs text-muted">
-      Source: {tag.title.replace(/^From the /, "the ")}.{" "}
+      Source: {tag.title.replace(/^From the /, "the ").replace(/^From /, "")}
+      {origin === "cofid" && ref ? `, food code ${ref}` : ""}.{" "}
       {tag.href ? (
         <a href={tag.href} target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">
           See the record

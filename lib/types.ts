@@ -28,6 +28,8 @@ export interface Profile {
   favourites?: Favourite[];
   /** Meals and recipes the person has saved to log again in one tap. */
   savedMeals?: SavedMeal[];
+  /** Packaged foods the person added from a photo of the label. */
+  myFoods?: MyFood[];
   /** Glasses of water drunk, by day (YYYY-MM-DD). */
   water?: Record<string, number>;
   /** Body measurements in centimetres, by day (YYYY-MM-DD). */
@@ -153,6 +155,19 @@ export interface FoodResult {
   carbsPer100g?: number;
   fatPer100g?: number;
   measures: { label: string; grams: number }[];
+  /** Where the figures come from. Missing means USDA, for results saved before sources were sent. */
+  origin?: FoodOrigin;
+  /** The record in that source: a USDA id, a CoFID code or a barcode. */
+  ref?: string;
+  /** "ml" when the figures are per 100 ml (alcoholic drinks in the UK food tables). */
+  unit?: "ml";
+}
+
+/** A packaged food the person added themselves from a photo of its nutrition label. */
+export interface MyFood extends FoodResult {
+  /** The barcode, when the food was added after a scan found nothing. */
+  barcode?: string;
+  addedAt: number;
 }
 
 export interface EstimateItem extends Macros {
