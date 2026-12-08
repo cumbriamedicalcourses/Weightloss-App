@@ -259,9 +259,12 @@ export default function Home() {
                 </li>
               ))}
             </ul>
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link href="/login?new=1" className="btn">
                 Start your {TRIAL_DAYS}-day free trial
+              </Link>
+              <Link href="/compare" className="font-semibold text-leaf underline-offset-4 hover:underline">
+                See how we compare with other apps
               </Link>
             </div>
           </div>
@@ -280,6 +283,7 @@ export default function Home() {
             <Link href="/videos" className="underline-offset-4 hover:underline">Videos</Link> ·{" "}
             <a href={FACEBOOK_GROUP} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">90-day challenge group</a> ·{" "}
             <Link href="/how-we-calculate" className="underline-offset-4 hover:underline">How we calculate</Link> ·{" "}
+            <Link href="/compare" className="underline-offset-4 hover:underline">Compare apps</Link> ·{" "}
             <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link> ·{" "}
             <Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>
           </p>
