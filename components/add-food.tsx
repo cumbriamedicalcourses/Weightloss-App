@@ -380,7 +380,7 @@ function SearchTab({
   const [scanning, setScanning] = useState(false);
   const [missing, setMissing] = useState<string | null>(null);
   const [labelFor, setLabelFor] = useState<{ barcode?: string } | null>(null);
-  const [brands, setBrands] = useState<{ q: string; foods: FoodResult[] } | null>(null);
+  const [brands, setBrands] = useState<{ q: string; foods: FoodResult[]; fatsecret: FoodResult[] | null } | null>(null);
   const [brandBusy, setBrandBusy] = useState(false);
   const [brandError, setBrandError] = useState("");
 
@@ -412,8 +412,8 @@ function SearchTab({
     setBrandBusy(true);
     setBrandError("");
     try {
-      const data = (await call(`/api/foods/brands?q=${encodeURIComponent(term)}`)) as { foods: FoodResult[] };
-      setBrands({ q: term, foods: data.foods });
+      const data = (await call(`/api/foods/brands?q=${encodeURIComponent(term)}`)) as { foods: FoodResult[]; fatsecret?: FoodResult[] | null };
+      setBrands({ q: term, foods: data.foods, fatsecret: data.fatsecret ?? null });
     } catch (err) {
       setBrandError((err as Error).message);
     } finally {
@@ -477,6 +477,7 @@ function SearchTab({
           <p className="font-semibold text-ink">{picked.name}</p>
           <p className="text-sm text-muted">{picked.kcalPer100g} kcal per 100 {unit}</p>
           <SourceNote food={picked} />
+          {picked.origin === "fatsecret" ? <FatSecretAttribution /> : null}
         </div>
         <div>
           <label className="label" htmlFor="grams">Amount in {unit === "ml" ? "millilitres" : "grams"}</label>
@@ -525,9 +526,15 @@ function SearchTab({
     { title: "Your foods", items: mine },
     { title: "UK food tables", items: shown.filter((f) => f.origin === "cofid") },
     { title: "More foods (USDA)", items: shown.filter((f) => f.origin !== "cofid") },
-    ...(brands && brands.q === term ? [{ title: "Shop brands (Open Food Facts)", items: brands.foods }] : []),
-  ].filter((g) => g.items.length);
+    ...(brands && brands.q === term
+      ? [
+          { title: "Brands and restaurants (fatsecret)", items: brands.fatsecret ?? [], fatsecret: true },
+          { title: "Shop brands (Open Food Facts)", items: brands.foods },
+        ]
+      : []),
+  ].filter((g): g is { title: string; items: FoodResult[]; fatsecret?: boolean } => g.items.length > 0);
   const brandsDone = brands?.q === term;
+  const brandCount = brandsDone ? brands.foods.length + (brands.fatsecret?.length ?? 0) : 0;
 
   return (
     <div className="space-y-4">
@@ -568,7 +575,7 @@ function SearchTab({
       {error ? <ErrorNote>{error}</ErrorNote> : null}
       {busy && !foods ? <p className="text-sm text-muted" role="status">Looking it up…</p> : null}
       {term.length >= 2 && foods && !groups.length && !busy && !error ? (
-        <p className="text-sm text-muted">No match for “{term}” in the food tables. Try a simpler name, or search shop brands below.</p>
+        <p className="text-sm text-muted">No match for “{term}” in the food tables. Try a simpler name, or search brands below.</p>
       ) : null}
       {groups.map((g) => (
         <section key={g.title}>
@@ -587,14 +594,15 @@ function SearchTab({
               </li>
             ))}
           </ul>
+          {g.fatsecret ? <FatSecretAttribution /> : null}
         </section>
       ))}
       {term.length >= 3 && !brandsDone ? (
         <button type="button" className="btn-quiet w-full" disabled={brandBusy} onClick={() => void searchBrands(term)}>
-          {brandBusy ? "Searching shop brands…" : `Search shop brands for “${term}”`}
+          {brandBusy ? "Searching brands…" : `Search brands for “${term}”`}
         </button>
       ) : null}
-      {brandsDone && !brands?.foods.length ? <p className="text-sm text-muted">No shop brands found for “{term}”. Try the brand name and product, or scan the barcode.</p> : null}
+      {brandsDone && !brandCount ? <p className="text-sm text-muted">No brands found for “{term}”. Try the brand name and product, or scan the barcode.</p> : null}
       {brandError ? <ErrorNote>{brandError}</ErrorNote> : null}
       {missing ? null : (
         <button type="button" className="w-full min-h-11 text-sm font-semibold text-leaf" onClick={() => setLabelFor({})}>
@@ -883,6 +891,17 @@ function searchSource(food: FoodResult): Pick<Item, "origin" | "ref"> {
   return food.id.startsWith("barcode-")
     ? { origin: "label", ref: food.id.slice("barcode-".length) }
     : { origin: "usda", ref: food.id };
+}
+
+/** FatSecret's terms ask for this exact link wherever its foods are shown. */
+function FatSecretAttribution() {
+  return (
+    <p className="mt-1.5 text-xs text-muted">
+      {/* Begin fatsecret Platform API HTML Attribution Snippet */}
+      <a href="https://platform.fatsecret.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-ink">Powered by fatsecret Platform API</a>
+      {/* End fatsecret Platform API HTML Attribution Snippet */}
+    </p>
+  );
 }
 
 function SourceNote({ food }: { food: FoodResult }) {
