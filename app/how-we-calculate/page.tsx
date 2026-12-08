@@ -70,7 +70,7 @@ export default function HowWeCalculatePage() {
         Every calorie figure in the journal comes from a published source or a stated formula. This page lists them all, so
         you, or your GP, can check any number.
       </p>
-      <p className="mt-3 text-sm text-muted">Last updated 26 November 2026</p>
+      <p className="mt-3 text-sm text-muted">Last updated 8 December 2026</p>
 
       <nav aria-label="On this page" className="card mt-6 max-w-2xl p-4 text-sm">
         <ul className="grid gap-1.5 sm:grid-cols-2">
@@ -92,19 +92,25 @@ export default function HowWeCalculatePage() {
         </p>
         <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-leaf">
           <li>
-            <strong>USDA.</strong> Food search uses FoodData Central from the United States Department of Agriculture, one of
-            the largest public food databases.<Cite ids={["usda"]} /> Figures are per 100 g, and we scale them to the amount
-            you enter. British food names, such as &ldquo;semi-skimmed milk&rdquo; or &ldquo;jacket potato&rdquo;, are matched
-            to their American names before searching.
+            <strong>UK food tables.</strong> Food search looks first in McCance and Widdowson&rsquo;s Composition of Foods,
+            the UK&rsquo;s official food tables, which list about 2,850 everyday foods by their British names.
+            <Cite ids={["cofid"]} /> Figures are per 100 g (per 100 ml for alcoholic drinks), and we scale them to the amount
+            you enter. The source note on each food gives its code in the tables, such as 13-532 for baked beans in tomato sauce.
           </li>
           <li>
-            <strong>Product label.</strong> Barcode scans use Open Food Facts, which records the nutrition panel printed on
-            the pack.<Cite ids={["off"]} /> If a label gives energy only in kilojoules, we divide by 4.184 to get kilocalories.
+            <strong>USDA.</strong> Foods the UK tables don&rsquo;t cover come from FoodData Central from the United States
+            Department of Agriculture, one of the largest public food databases.<Cite ids={["usda"]} /> British food names,
+            such as &ldquo;semi-skimmed milk&rdquo;, are matched to their American names before searching.
           </li>
           <li>
-            <strong>UK food tables.</strong> The drinks list and the meal plans are worked out from McCance and
-            Widdowson&rsquo;s Composition of Foods, the UK&rsquo;s official food tables, published by Public Health
-            England.<Cite ids={["cofid"]} /> For drinks, beer, cider and wine are taken as 100 g per 100 ml and spirits as
+            <strong>Product label.</strong> Barcode scans and shop brand search use Open Food Facts, which records the
+            nutrition panel printed on the pack.<Cite ids={["off"]} /> If a label gives energy only in kilojoules, we divide by
+            4.184 to get kilocalories. When a product isn&rsquo;t there, you can photograph its nutrition label: AI reads the
+            figures, you check each one against the pack, and the food is saved to your own foods. The photo is not kept.
+          </li>
+          <li>
+            <strong>Drinks list and meal plans.</strong> These are worked out from the same UK food tables, published by
+            Public Health England.<Cite ids={["cofid"]} /> For drinks, beer, cider and wine are taken as 100 g per 100 ml and spirits as
             95 g per 100 ml. Alcohol units are the volume in millilitres times the strength, divided by 1,000.
             <Cite ids={["units"]} />
           </li>

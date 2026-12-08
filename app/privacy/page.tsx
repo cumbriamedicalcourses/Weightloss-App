@@ -15,8 +15,8 @@ const BODY: Block[] = [
   { list: [
     "Your account: your email address and first name, and your basic Google profile if you sign in with Google. Passwords are handled by Google's sign-in service and we never see them.",
     "Your profile: sex, year of birth, height, weight, goal weight, activity level and chosen pace. These are used to work out your daily calorie target.",
-    "Your journal: the food, drink and exercise you log, your water count, your weigh-ins, the foods you mark as favourites, and the meals and recipes you save, any step counts, fasting hours and body measurements you enter, and, if you choose to use it, the weight-loss injection you use and the dates you took it.",
-    "Photos and descriptions of meals, only for the moment it takes to estimate them. They are not saved in your journal or on our servers.",
+    "Your journal: the food, drink and exercise you log, your water count, your weigh-ins, the foods you mark as favourites, the meals and recipes you save, the foods you add from a product label, any step counts, fasting hours and body measurements you enter, and, if you choose to use it, the weight-loss injection you use and the dates you took it.",
+    "Photos and descriptions of meals, and photos of nutrition labels, only for the moment it takes to read them. They are not saved in your journal or on our servers.",
     "Steps from Apple Health or Health Connect, only if you switch this on in the iPhone or Android app. The app reads your daily step total and nothing else, and saves it in your journal like a step count you type in. It never writes to Apple Health or Health Connect, and the information is never used for advertising, sold or shared. You can turn it off on the Today page or in your phone's settings at any time.",
     "Progress photos, if you add them, are kept only in the browser on your own device. They are never sent to us or to anyone else, and deleting your account on that device removes them.",
   ] },
@@ -27,13 +27,13 @@ const BODY: Block[] = [
     "Google Firebase stores your account and your journal, and provides sign-in. Google may process account information in the United States and other countries under its standard legal safeguards.",
     "Hostinger hosts the website.",
     "Stripe takes membership payments. You enter your card details on Stripe's own secure page, and we never see or keep your full card number. Stripe tells us your membership status, your plan and when it renews, which we keep with your account. Stripe keeps payment records as the law requires and may process them in the United States under its standard legal safeguards.",
-    "Anthropic provides the service that estimates calories from a photo or a description. The photo or text is sent for that purpose without your name or email address.",
+    "Anthropic provides the service that estimates calories from a photo or a description, and reads nutrition labels from a photo. The photo or text is sent for that purpose without your name or email address.",
     "Anthropic also writes the answers when you ask the coach a question. Your question, the recent messages in that chat and a summary of your journal (such as your age, height, weights, daily calorie totals, exercise and today's food) are sent for that purpose without your name or email address. The chat itself is kept only in the browser on your own device. We keep a count of how many questions each account asks in a day, to keep costs under control.",
-    "USDA FoodData Central provides the food search. Only the words you search for are sent.",
+    "USDA FoodData Central provides part of the food search. Only the words you search for are sent. The UK food tables are searched on our own server.",
     "Reminder emails are sent only if you switch them on in your Profile, to the email address you signed in with, from our own mailbox at Hostinger. Every email has a link to stop them.",
     "Bunny.net plays our own videos, such as the Learn videos and the app tour. It receives the usual details any website gets when a video plays, such as your IP address, but nothing from your journal.",
     "YouTube plays the free videos on our Videos page. Their preview pictures load from YouTube when you open that page. The video player loads from YouTube's privacy-enhanced service only when you press play, and YouTube may then set cookies under Google's privacy policy.",
-    "Open Food Facts provides the barcode lookup. Only the barcode number is sent. The camera picture used to read the barcode stays on your device.",
+    "Open Food Facts provides the barcode lookup and the shop brand search. Only the barcode number or the words you search for are sent. The camera picture used to read the barcode stays on your device.",
   ] },
   { h: "What is kept on your device" },
   { p: "Your browser keeps you signed in and holds a copy of your journal so that it works without a connection. It also remembers your choice of meal plan. We do not use advertising or tracking cookies, and we do not use analytics that follow you around the web." },
@@ -61,5 +61,5 @@ const BODY: Block[] = [
 ];
 
 export default function PrivacyPage() {
-  return <LegalPage title="Privacy policy" updated="2 December 2026" body={BODY} />;
+  return <LegalPage title="Privacy policy" updated="8 December 2026" body={BODY} />;
 }
