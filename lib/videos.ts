@@ -30,6 +30,33 @@ export const YOUTUBE_CHANNEL = "https://www.youtube.com/@myweightlossjournaluk";
 
 export const YOUTUBE_VIDEOS: YouTubeVideo[] = [
   {
+    id: "QVwaxLSYvxI",
+    title: "Chicken vs veg biryani: which has more calories?",
+    summary: "What goes into biryani, and the calories in a 400 g plate of chicken, vegetable and lamb biryani, with UK food table sources.",
+    kind: "short",
+    topic: "Food",
+    length: "1:03",
+    published: "2026-12-09",
+  },
+  {
+    id: "kY66T2WM-nw",
+    title: "The 7-day weight loss journal challenge",
+    summary: "One small habit a day for a week, from writing down what you eat to a short walk after meals.",
+    kind: "short",
+    topic: "Getting started",
+    length: "0:48",
+    published: "2026-12-06",
+  },
+  {
+    id: "eEnHhtmmSMs",
+    title: "The 5-minute metabolism trick: real or myth?",
+    summary: "Why so-called metabolism boosters barely help, and the everyday habits that do.",
+    kind: "short",
+    topic: "Body and mind",
+    length: "0:53",
+    published: "2026-12-04",
+  },
+  {
     id: "uRBbQVi9k-8",
     title: "A realistic 1,600 calorie day (without feeling hungry)",
     summary: "One example day of everyday food, from eggs on toast to salmon and veg, with room for chocolate.",
