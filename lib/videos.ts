@@ -30,6 +30,15 @@ export const YOUTUBE_CHANNEL = "https://www.youtube.com/@myweightlossjournaluk";
 
 export const YOUTUBE_VIDEOS: YouTubeVideo[] = [
   {
+    id: "mRTL84FDWJM",
+    title: "If I wanted to lose weight in 2027, this is the plan I'd follow",
+    summary: "A simple 4-week plan with one small habit a week: write it down, build a better plate, add 1,000 steps a day and plan the weekend.",
+    kind: "guide",
+    topic: "Getting started",
+    length: "3:45",
+    published: "2026-12-11",
+  },
+  {
     id: "QVwaxLSYvxI",
     title: "Chicken vs veg biryani: which has more calories?",
     summary: "What goes into biryani, and the calories in a 400 g plate of chicken, vegetable and lamb biryani, with UK food table sources.",
