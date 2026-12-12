@@ -30,6 +30,15 @@ export const YOUTUBE_CHANNEL = "https://www.youtube.com/@myweightlossjournaluk";
 
 export const YOUTUBE_VIDEOS: YouTubeVideo[] = [
   {
+    id: "p9GUX1SxCko",
+    title: "Chinese takeaway calories: sweet and sour vs chow mein",
+    summary: "How many calories are in popular Chinese takeaway dishes, with simple swaps, using UK food table figures.",
+    kind: "short",
+    topic: "Food",
+    length: "0:54",
+    published: "2026-12-12",
+  },
+  {
     id: "mRTL84FDWJM",
     title: "If I wanted to lose weight in 2027, this is the plan I'd follow",
     summary: "A simple 4-week plan with one small habit a week: write it down, build a better plate, add 1,000 steps a day and plan the weekend.",
