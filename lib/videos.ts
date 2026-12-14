@@ -30,12 +30,30 @@ export const YOUTUBE_CHANNEL = "https://www.youtube.com/@myweightlossjournaluk";
 
 export const YOUTUBE_VIDEOS: YouTubeVideo[] = [
   {
+    id: "DtI358Wwxl8",
+    title: "Stop making these 3 walking mistakes",
+    summary: "Walking every day but the scale won't move? Three common walking mistakes and simple fixes: don't eat the calories back, add some brisk minutes, and break up long sitting.",
+    kind: "short",
+    topic: "Staying on track",
+    length: "0:51",
+    published: "2026-12-14",
+  },
+  {
     id: "p9GUX1SxCko",
     title: "Chinese takeaway calories: sweet and sour vs chow mein",
     summary: "How many calories are in popular Chinese takeaway dishes, with simple swaps, using UK food table figures.",
     kind: "short",
     topic: "Food",
-    length: "0:54",
+    length: "0:55",
+    published: "2026-12-13",
+  },
+  {
+    id: "B_5Ecliko9E",
+    title: "Why you keep giving up on weight loss: First Session with Coach Mark, Ep 1",
+    summary: "A couple tell Coach Mark why they keep quitting, and he shares 3 beginner mindset shifts: progress not perfection, habits for your worst day, and watching habits, not the daily scale.",
+    kind: "short",
+    topic: "Getting started",
+    length: "1:19",
     published: "2026-12-12",
   },
   {
