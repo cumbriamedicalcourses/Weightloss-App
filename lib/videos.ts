@@ -30,6 +30,15 @@ export const YOUTUBE_CHANNEL = "https://www.youtube.com/@myweightlossjournaluk";
 
 export const YOUTUBE_VIDEOS: YouTubeVideo[] = [
   {
+    id: "5H2vOc02GyE",
+    title: "Why you can't lose weight, even when you really want to: Coach Mark, Ep 2",
+    summary: "Lost your motivation? Coach Mark explains 8 common reasons people stop, and 6 simple tools that keep you going without it: if-then plans, a minimum version, an easy home, WOOP, counting habit days and never missing twice.",
+    kind: "guide",
+    topic: "Body and mind",
+    length: "5:40",
+    published: "2026-12-15",
+  },
+  {
     id: "DtI358Wwxl8",
     title: "Stop making these 3 walking mistakes",
     summary: "Walking every day but the scale won't move? Three common walking mistakes and simple fixes: don't eat the calories back, add some brisk minutes, and break up long sitting.",
