@@ -48,7 +48,7 @@ export function coachContext(input: {
   );
   lines.push(`Prefers weights shown in: ${profile.weightUnit === "st" ? "stones and pounds" : profile.weightUnit}`);
   lines.push(
-    `Plan: ${target} kcal a day from food, aiming to lose about ${Math.round(profile.pacePerWeekKg * 100) / 100} kg a week` +
+    `Plan: ${target} kcal a day from food, plus calories from that day's steps, aiming to lose about ${Math.round(profile.pacePerWeekKg * 100) / 100} kg a week` +
       (profile.targetDate ? `, to reach the goal by ${profile.targetDate}` : ""),
   );
   lines.push(`Protein aim: about ${proteinTarget(currentKg)} g a day`);

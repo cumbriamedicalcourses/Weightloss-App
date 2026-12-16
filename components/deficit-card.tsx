@@ -8,7 +8,8 @@ const kcal = (n: number) => `${n < 0 ? "−" : ""}${Math.abs(n).toLocaleString()
 
 /**
  * For information only: the day's calorie deficit from food, exercise and
- * steps together. The food target does not change because of it.
+ * steps together. Step calories are also added to the day's food target on
+ * the Today page; logged exercise is not.
  */
 export default function DeficitCard({
   profile,
@@ -56,8 +57,12 @@ export default function DeficitCard({
             <span className="block text-xs text-muted">
               {steps
                 ? day.stepsCounted
-                  ? `${day.stepsCounted.toLocaleString()} steps above your usual ${baseline.toLocaleString()}, not counting logged walks or runs`
-                  : `No steps above your usual ${baseline.toLocaleString()}`
+                  ? baseline
+                    ? `${day.stepsCounted.toLocaleString()} steps above your usual ${baseline.toLocaleString()}, not counting logged walks or runs`
+                    : `${day.stepsCounted.toLocaleString()} steps, not counting logged walks or runs`
+                  : baseline
+                    ? `No steps above your usual ${baseline.toLocaleString()}`
+                    : "No steps outside logged walks or runs"
                 : "No steps entered for this day"}
             </span>
           </dt>
@@ -75,7 +80,8 @@ export default function DeficitCard({
         </p>
       ) : null}
       <p className="mt-3 text-xs text-muted">
-        Exercise and step calories are estimates. Don&rsquo;t eat them back: your food target stays the same.{" "}
+        Exercise and step calories are estimates. Step calories are added to your food target, logged exercise is not, so
+        there is no need to eat exercise back.{" "}
         <Link href="/how-we-calculate#deficit" className="font-semibold text-leaf underline-offset-4 hover:underline">
           How this is worked out
         </Link>

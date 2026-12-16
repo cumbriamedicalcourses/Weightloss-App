@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { WeightInput } from "@/components/weight-input";
 import { UNIT_NAME, bmi, formatWeight, proteinTarget, toDisplayWeight, weightParts } from "@/lib/calc";
 import { weeklyCheckIn } from "@/lib/checkin";
+import { stepBonus } from "@/lib/deficit";
 import { WATER_GOAL, WEEKLY_UNIT_GUIDE } from "@/lib/drinks";
 import { addDays, dayKey, parseDay, shortDay } from "@/lib/dates";
 import { useJournal } from "@/lib/journal";
@@ -97,10 +98,11 @@ export default function ProgressPage() {
         weights,
         today,
         target,
+        stepKcalFor: (d) => (profile ? stepBonus(profile, d, currentKg).kcal : 0),
         proteinGoal: proteinTarget(currentKg),
         formatWeight: (kg) => formatWeight(kg, unit),
       }),
-    [week, weights, today, target, currentKg, unit],
+    [week, weights, today, target, currentKg, unit, profile],
   );
 
   if (!profile) return null;

@@ -81,8 +81,8 @@ export function planReview(input: {
   let body: string;
   if (checkIn.daysLogged < 4) {
     body = `Your journal covers ${checkIn.daysLogged} of the last 7 days, so the plan cannot see where the gap is. Log every day this week, even roughly.`;
-  } else if (checkIn.averageNet > target + 100) {
-    body = `You averaged ${checkIn.averageNet.toLocaleString()} kcal a day against a target of ${target.toLocaleString()}. That ${(checkIn.averageNet - target).toLocaleString()} kcal a day is the gap. Find the meal or snack where most of it comes from and plan that one ahead.`;
+  } else if (checkIn.averageNet > checkIn.averageTarget + 100) {
+    body = `You averaged ${checkIn.averageNet.toLocaleString()} kcal a day against a target of ${checkIn.averageTarget.toLocaleString()}${checkIn.averageTarget > target ? " with your steps added" : ""}. That ${(checkIn.averageNet - checkIn.averageTarget).toLocaleString()} kcal a day is the gap. Find the meal or snack where most of it comes from and plan that one ahead.`;
   } else if (plannedMinutes > 0 && checkIn.exerciseMinutes < plannedMinutes * 0.5) {
     body = `Your food was on target, but you logged ${checkIn.exerciseMinutes} of your ${plannedMinutes} planned minutes of exercise. Exercise is the extra that helps most when the scales are slow, so put this week's sessions in your diary.`;
   } else {

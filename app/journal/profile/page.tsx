@@ -292,7 +292,11 @@ export default function ProfilePage() {
               <option key={a} value={a}>{ACTIVITY_LABEL[a]}</option>
             ))}
           </select>
-          <p className="mt-1.5 text-sm text-muted">Leave out workouts. You log those separately.</p>
+          <p className="mt-1.5 text-sm text-muted">
+            Leave out workouts. You log those separately. If you count your steps, choose &ldquo;Mostly sitting&rdquo; unless
+            your job keeps you on your feet: your steps are then added to your food target each day.{" "}
+            <Link href="/how-we-calculate#steps" className="font-semibold text-leaf underline-offset-4 hover:underline">How steps count</Link>
+          </p>
         </div>
 
         <fieldset>

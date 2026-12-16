@@ -5,6 +5,8 @@ export interface CheckIn {
   daysLogged: number;
   /** Average calories eaten, over the days with food logged. */
   averageNet: number;
+  /** Average food target over the same days, with step calories added. */
+  averageTarget: number;
   averageProtein: number;
   exerciseMinutes: number;
   /** Alcohol units logged over the week. */
@@ -24,11 +26,13 @@ export function weeklyCheckIn(input: {
   weights: WeightLog[];
   today: string;
   target: number;
+  /** Calories added to a day's food target for steps. */
+  stepKcalFor?: (date: string) => number;
   proteinGoal: number;
   /** Formats a weight in kg in the person's own unit, e.g. "0.6 kg". */
   formatWeight: (kg: number) => string;
 }): CheckIn {
-  const { entries, weights, today, target, proteinGoal, formatWeight } = input;
+  const { entries, weights, today, proteinGoal, formatWeight, stepKcalFor } = input;
   const start = addDays(today, -6);
   const week = entries.filter((e) => e.date >= start && e.date <= today);
   const food = week.filter((e) => e.kind === "food");
@@ -38,6 +42,10 @@ export function weeklyCheckIn(input: {
   const daysLogged = foodDays.size;
   const eaten = food.reduce((s, e) => s + e.calories, 0);
   const averageNet = daysLogged ? Math.round(eaten / daysLogged) : 0;
+  // Each day's target includes that day's step calories.
+  const stepKcal = stepKcalFor ? [...foodDays].reduce((s, d) => s + stepKcalFor(d), 0) : 0;
+  const target = Math.round((input.target + (daysLogged ? stepKcal / daysLogged : 0)) / 10) * 10;
+  const averageTarget = target;
   const withProtein = food.filter((e) => e.protein !== undefined);
   const averageProtein = daysLogged ? Math.round(withProtein.reduce((s, e) => s + (e.protein ?? 0), 0) / daysLogged) : 0;
   const proteinKnown = food.length > 0 && withProtein.length >= food.length / 2;
@@ -88,5 +96,5 @@ export function weeklyCheckIn(input: {
     suggestion = "Keep going exactly as you are. Steady weeks like this one are what add up.";
   }
 
-  return { daysLogged, averageNet, averageProtein, exerciseMinutes, alcoholUnits, weightChangeKg, wentWell: wentWell.slice(0, 3), suggestion };
+  return { daysLogged, averageNet, averageTarget, averageProtein, exerciseMinutes, alcoholUnits, weightChangeKg, wentWell: wentWell.slice(0, 3), suggestion };
 }

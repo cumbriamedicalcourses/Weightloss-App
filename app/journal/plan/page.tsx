@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { formatWeight, proteinTarget } from "@/lib/calc";
 import { weeklyCheckIn } from "@/lib/checkin";
+import { stepBonus } from "@/lib/deficit";
 import { planReview } from "@/lib/plan-review";
 import { addDays, dayKey, parseDay } from "@/lib/dates";
 import { OLDER_FROM_AGE, isOlder, levelOf, sessionKcal, sessions, weeklyKcal, weeklyMinutes } from "@/lib/exercise-plan";
@@ -39,6 +40,7 @@ export default function PlanPage() {
         weights,
         today,
         target,
+        stepKcalFor: (d) => (profile ? stepBonus(profile, d, currentKg).kcal : 0),
         proteinGoal: proteinTarget(currentKg),
         formatWeight: (kg) => formatWeight(kg, unit),
       }),
