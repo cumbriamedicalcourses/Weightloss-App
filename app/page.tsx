@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FACEBOOK_GROUP } from "@/lib/challenge";
+import { FACEBOOK_PAGE, ORGANIZATION_JSON_LD, YOUTUBE_CHANNEL } from "@/lib/social";
 import { Icon, type IconName } from "@/components/icons";
 import { GUARANTEE_DAYS, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
 import { Logo } from "@/components/logo";
@@ -119,6 +120,7 @@ function BookAndPhone() {
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD).replace(/</g, "\\u003c") }} />
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5">
         <Link href="/"><Logo /></Link>
         <nav className="flex items-center gap-5" aria-label="Site">
@@ -278,6 +280,8 @@ export default function Home() {
           <p className="mt-3">
             <Link href="/learn" className="underline-offset-4 hover:underline">Learn</Link> ·{" "}
             <Link href="/videos" className="underline-offset-4 hover:underline">Videos</Link> ·{" "}
+            <a href={FACEBOOK_PAGE} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">Facebook</a> ·{" "}
+            <a href={YOUTUBE_CHANNEL} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">YouTube</a> ·{" "}
             <a href={FACEBOOK_GROUP} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">90-day challenge group</a> ·{" "}
             <Link href="/how-we-calculate" className="underline-offset-4 hover:underline">How we calculate</Link> ·{" "}
             <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link> ·{" "}
