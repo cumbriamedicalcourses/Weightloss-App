@@ -27,7 +27,7 @@ const BODY: Block[] = [
   { list: [
     "Your sign-in, email address and name.",
     "Your profile, targets and settings.",
-    "Every journal entry: food, drink, exercise, weigh-ins, steps, water, fasting, measurements, injection records, saved meals and favourites.",
+    "Every journal entry: food, drink, exercise, weigh-ins, steps, water, fasting, measurements, treatment dates, saved meals and favourites.",
   ] },
   { p: "These are removed straight away. Copies in routine backups held by our providers are removed on their normal cycles. Progress photos and coach chats are only ever kept on your own device. Payment records held by Stripe are kept for as long as the law requires, and cancelling your account does not on its own cancel a membership, so please cancel that first under Profile, then Membership." },
 ];

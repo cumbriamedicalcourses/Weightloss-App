@@ -120,15 +120,6 @@ export const YOUTUBE_VIDEOS: YouTubeVideo[] = [
     published: "2026-12-03",
   },
   {
-    id: "o09yxUUB8LQ",
-    title: "Wegovy and Mounjaro: what to know before a prescription",
-    summary: "How weight-loss injections work, who they are for, side effects, warning signs and what happens when you stop. General information only.",
-    kind: "guide",
-    topic: "Your health",
-    length: "4:47",
-    published: "2026-12-03",
-  },
-  {
     id: "cdk3xQEMNag",
     title: "Why you can't lose weight (and 8 ways to fix it)",
     summary: "Eight simple things that make the biggest difference, from a small calorie gap to sleep, steps and weekends.",
