@@ -293,8 +293,8 @@ export default function ProfilePage() {
             ))}
           </select>
           <p className="mt-1.5 text-sm text-muted">
-            Leave out workouts. You log those separately. If you count your steps, choose &ldquo;Mostly sitting&rdquo; unless
-            your job keeps you on your feet: your steps are then added to your food target each day.{" "}
+            Leave out workouts. You log those separately. Your steps are added to your food target each day, so if you
+            count them, &ldquo;Mostly sitting&rdquo; is the most accurate choice unless your job keeps you on your feet.{" "}
             <Link href="/how-we-calculate#steps" className="font-semibold text-leaf underline-offset-4 hover:underline">How steps count</Link>
           </p>
         </div>

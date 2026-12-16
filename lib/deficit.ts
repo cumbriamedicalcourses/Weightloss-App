@@ -16,17 +16,16 @@ const STEPS_PER_MINUTE = 100;
 const WALKING_MET = 3;
 
 /**
- * Steps already paid for by the activity level chosen in the profile, so they
- * are not counted twice. "Mostly sitting" (1.2 x BMR) allows for almost no
- * walking, so every step counts. The other levels follow the step bands of
- * Tudor-Locke and Bassett (2004): 5,000 to 7,499 a day is low active, 7,500 to
- * 9,999 somewhat active and 10,000 or more active.
+ * Steps not counted because the activity level is taken to cover them.
+ * Rahil chose (16 Dec 2026) to add every step on every activity level, so
+ * step calories match what step counters show. This counts some everyday
+ * walking twice for the higher levels, which the Today page cautions about.
  */
 export const BASELINE_STEPS: Record<ActivityLevel, number> = {
   sedentary: 0,
-  light: 5000,
-  moderate: 7500,
-  active: 10000,
+  light: 0,
+  moderate: 0,
+  active: 0,
 };
 
 /** Standard calories for a number of steps at a body weight. */
