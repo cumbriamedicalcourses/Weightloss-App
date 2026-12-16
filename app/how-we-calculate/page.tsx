@@ -35,7 +35,6 @@ const REFS: Ref[] = [
   { id: "herrmann", text: "Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical Activities: a third update of the energy costs of human activities. Journal of Sport and Health Science 2024;13(1):6-12.", href: "https://doi.org/10.1016/j.jshs.2023.10.010" },
   { id: "cmo", text: "UK Chief Medical Officers. UK Chief Medical Officers' Physical Activity Guidelines. Department of Health and Social Care, 2019.", href: "https://www.gov.uk/government/publications/physical-activity-guidelines-uk-chief-medical-officers-report" },
   { id: "tudor-cadence", text: "Tudor-Locke C, Han H, Aguiar EJ, et al. How fast is fast enough? Walking cadence (steps/min) as a practical estimate of intensity in adults: a narrative review. British Journal of Sports Medicine 2018;52(12):776-788.", href: "https://doi.org/10.1136/bjsports-2017-097628" },
-  { id: "tudor-steps", text: "Tudor-Locke C, Bassett DR. How many steps/day are enough? Preliminary pedometer indices for public health. Sports Medicine 2004;34(1):1-8.", href: "https://doi.org/10.2165/00007256-200434010-00001" },
 ];
 
 const NUM = Object.fromEntries(REFS.map((r, i) => [r.id, i + 1]));
@@ -210,12 +209,11 @@ export default function HowWeCalculatePage() {
           {Math.round((7000 / 100) * 3 * 80 / 60)} kcal.
         </p>
         <p className="mt-3">
-          Your activity level is part of your target already, so the steps it allows for are not added again. &ldquo;Mostly
-          sitting&rdquo; (1.2 &times; your resting rate) allows for almost no walking, so every step is added. The other
-          levels follow the step bands of Tudor-Locke and Bassett:<Cite ids={["tudor-steps"]} /> 5,000 everyday steps are
-          already in the target for lightly active, 7,500 for moderately active and 10,000 for very active, and only steps
-          above that are added. If you chose a higher level only because you walk a lot, choose &ldquo;Mostly sitting&rdquo;
-          instead and let your steps do the counting.
+          Every step is added, whatever activity level you chose, so the figure matches your step counter. Your activity
+          level already allows for some everyday walking, so for &ldquo;Lightly active&rdquo; and above this counts some of
+          that walking twice and makes the target a little generous. &ldquo;Mostly sitting&rdquo; (1.2 &times; your resting
+          rate) allows for almost no walking. If you count your steps, &ldquo;Mostly sitting&rdquo; is the most accurate
+          choice unless your job keeps you on your feet.
         </p>
         <p className="mt-3">
           Logged exercise is still never added to your food target. That means steps taken during a walk or run you have
@@ -244,9 +242,9 @@ export default function HowWeCalculatePage() {
           </li>
           <li>
             <strong>From steps:</strong> the same step calories as in your food target above (3 METs at about 100
-            steps a minute, above the everyday steps your activity level allows for).<Cite ids={["tudor-cadence", "tudor-steps"]} />{" "}
-            Steps taken during a walk or run you have logged are left out here (about 100 steps a minute walking and 160
-            running), because that exercise is already counted in the line above.
+            steps a minute, every step counted).<Cite ids={["tudor-cadence"]} /> Steps taken during a walk or run you
+            have logged are left out here (about 100 steps a minute walking and 160 running), because that exercise is
+            already counted in the line above.
           </li>
         </ul>
         <p className="mt-3">
