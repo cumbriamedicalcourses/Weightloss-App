@@ -8,6 +8,7 @@ import { StepsToday } from "@/components/steps-card";
 import { ChallengeToday } from "@/components/challenge-card";
 import { AppTourBox } from "@/components/app-tour";
 import DeficitCard from "@/components/deficit-card";
+import { stepBonus } from "@/lib/deficit";
 import { useEffect, useState } from "react";
 import AddExercise from "@/components/add-exercise";
 import AddDrink from "@/components/add-drink";
@@ -149,7 +150,10 @@ export default function TodayPage() {
   const eaten = food.reduce((s, e) => s + e.calories, 0);
   const burned = exercise.reduce((s, e) => s + e.calories, 0);
   // Exercise is part of the plan, so it is not added back to the food allowance.
-  const allowance = target;
+  // Steps are: the standard step calories above the steps the activity level
+  // already allows for are added to the day's food target.
+  const bonus = stepBonus(profile, date, currentKg);
+  const allowance = target + bonus.kcal;
   const left = allowance - eaten;
   const over = left < 0;
   const pct = allowance > 0 ? Math.min(100, Math.round((eaten / allowance) * 100)) : 0;
@@ -290,6 +294,12 @@ export default function TodayPage() {
               <dt className="text-sm text-muted">Target</dt>
               <dd className="text-lg tabular-nums text-ink">{target.toLocaleString()}</dd>
             </div>
+            {bonus.kcal > 0 ? (
+              <div className="flex items-baseline justify-between gap-2 border-b border-line pb-2">
+                <dt className="text-sm text-muted">From steps</dt>
+                <dd className="text-lg tabular-nums text-leaf">+{bonus.kcal.toLocaleString()}</dd>
+              </div>
+            ) : null}
             <div className="flex items-baseline justify-between gap-2 border-b border-line pb-2">
               <dt className="text-sm text-muted">Eaten</dt>
               <dd className="text-lg tabular-nums text-ink">{eaten.toLocaleString()}</dd>
@@ -306,9 +316,33 @@ export default function TodayPage() {
             Within your target. Well done.
           </p>
         ) : null}
+        {bonus.steps > 0 ? (
+          <div className="mt-4 rounded-xl bg-leaf-soft px-4 py-3 text-sm text-ink">
+            {bonus.kcal > 0 ? (
+              <p className="font-semibold tabular-nums">
+                Target {target.toLocaleString()} + {bonus.kcal.toLocaleString()} from steps = {allowance.toLocaleString()} kcal
+              </p>
+            ) : null}
+            <p className={bonus.kcal > 0 ? "mt-1" : ""}>
+              Your {bonus.steps.toLocaleString()} steps burn about {bonus.allKcal.toLocaleString()} kcal.
+              {bonus.baseline > 0
+                ? bonus.kcal > 0
+                  ? ` Your activity level already allows for ${bonus.baseline.toLocaleString()} everyday steps, so the ${bonus.counted.toLocaleString()} above that are added.`
+                  : ` Your activity level already allows for ${bonus.baseline.toLocaleString()} everyday steps, so steps above that will be added to your target.`
+                : ""}
+            </p>
+            <p className="mt-1 text-xs text-muted">
+              Step calories are an estimate. They are yours to eat if you are hungry, but don&rsquo;t treat them as a reason to
+              overeat: leaving some uneaten helps you lose weight a little faster.{" "}
+              <Link href="/how-we-calculate#steps" className="font-semibold text-leaf underline-offset-4 hover:underline">
+                How this is worked out
+              </Link>
+            </p>
+          </div>
+        ) : null}
         {burned ? (
           <p className="mt-3 text-xs text-muted">
-            Exercise counts towards your plan and is not added to your food allowance.
+            Logged exercise counts towards your plan and is not added to your food allowance.
           </p>
         ) : null}
       </section>

@@ -70,14 +70,15 @@ export default function HowWeCalculatePage() {
         Every calorie figure in the journal comes from a published source or a stated formula. This page lists them all, so
         you, or your GP, can check any number.
       </p>
-      <p className="mt-3 text-sm text-muted">Last updated 8 December 2026</p>
+      <p className="mt-3 text-sm text-muted">Last updated 16 December 2026</p>
 
       <nav aria-label="On this page" className="card mt-6 max-w-2xl p-4 text-sm">
         <ul className="grid gap-1.5 sm:grid-cols-2">
           <li><a href="#food" className="text-leaf hover:underline">Calories in food and drink</a></li>
           <li><a href="#target" className="text-leaf hover:underline">Your daily calorie target</a></li>
           <li><a href="#safety" className="text-leaf hover:underline">Safety limits</a></li>
-          <li><a href="#exercise" className="text-leaf hover:underline">Exercise and steps</a></li>
+          <li><a href="#exercise" className="text-leaf hover:underline">Exercise</a></li>
+          <li><a href="#steps" className="text-leaf hover:underline">Steps and your food target</a></li>
           <li><a href="#deficit" className="text-leaf hover:underline">Your daily deficit</a></li>
           <li><a href="#limits" className="text-leaf hover:underline">How precise these figures are</a></li>
           <li><a href="#references" className="text-leaf hover:underline">References</a></li>
@@ -180,7 +181,7 @@ export default function HowWeCalculatePage() {
           </li>
         </ul>
 
-        <H2 id="exercise">Exercise and steps</H2>
+        <H2 id="exercise">Exercise</H2>
         <p className="mt-3">
           Exercise calories use a different source from food. Each activity has a MET value (metabolic equivalent) from the
           Compendium of Physical Activities, the standard research list of the energy cost of activities.
@@ -192,15 +193,44 @@ export default function HowWeCalculatePage() {
         </p>
         <p className="mt-3">
           MET figures include the energy your body would use at rest anyway, so they slightly overstate the extra calories an
-          activity burns. That is one reason the journal never adds exercise calories back to your food allowance: exercise
-          is a bonus on top of your plan. The daily deficit below counts only the extra burn. The exercise plans follow the UK Chief Medical Officers&rsquo; advice of 150 minutes
+          activity burns. That is one reason the journal never adds logged exercise calories back to your food allowance:
+          exercise is a bonus on top of your plan. Steps are the exception, explained below. The daily deficit below counts only the extra burn. The exercise plans follow the UK Chief Medical Officers&rsquo; advice of 150 minutes
           of moderate activity a week plus strength work on two days.<Cite ids={["cmo"]} />
+        </p>
+
+        <H2 id="steps">Steps and your food target</H2>
+        <p className="mt-3">
+          Steps from your phone or typed in by you are added to that day&rsquo;s food target. We use the standard figure, the
+          same way step counters work. Walking at about 100 steps a minute is moderate activity of about 3 METs,
+          <Cite ids={["tudor-cadence"]} /> and calories = MET &times; weight (kg) &times; hours, so:
+        </p>
+        <p className="mt-3 rounded-xl bg-leaf-soft px-4 py-3 text-sm">
+          Calories from steps = steps &divide; 100 &times; 3 &times; weight (kg) &divide; 60. For someone weighing 80 kg,
+          1,000 steps is about {Math.round((1000 / 100) * 3 * 80 / 60)} kcal, and 7,000 steps is about{" "}
+          {Math.round((7000 / 100) * 3 * 80 / 60)} kcal.
+        </p>
+        <p className="mt-3">
+          Your activity level is part of your target already, so the steps it allows for are not added again. &ldquo;Mostly
+          sitting&rdquo; (1.2 &times; your resting rate) allows for almost no walking, so every step is added. The other
+          levels follow the step bands of Tudor-Locke and Bassett:<Cite ids={["tudor-steps"]} /> 5,000 everyday steps are
+          already in the target for lightly active, 7,500 for moderately active and 10,000 for very active, and only steps
+          above that are added. If you chose a higher level only because you walk a lot, choose &ldquo;Mostly sitting&rdquo;
+          instead and let your steps do the counting.
+        </p>
+        <p className="mt-3">
+          Logged exercise is still never added to your food target. That means steps taken during a walk or run you have
+          logged are counted once, through your steps, and not twice. The safety limits above do not change: steps only
+          ever add to a target that already respects the calorie floors, the 1 kg a week limit and the BMI 18.5 limit.
+        </p>
+        <p className="mt-3">
+          Like all exercise figures, step calories are estimates, and the MET figure includes the energy your body would use
+          at rest anyway, so it is a little generous. Treat them as food you may eat if you are hungry, not as a reason to
+          overeat. Leaving some uneaten helps you lose weight a little faster.
         </p>
 
         <H2 id="deficit">Your daily deficit: food, exercise and steps</H2>
         <p className="mt-3">
-          Near the bottom of the Today page, the journal adds up your calorie deficit for the day, for information only. Your
-          food target does not change because of it.
+          Near the bottom of the Today page, the journal adds up your calorie deficit for the day, for information only.
         </p>
         <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-leaf">
           <li>
@@ -213,13 +243,10 @@ export default function HowWeCalculatePage() {
             {walk} &minus; 1) &times; 80 &times; 0.5 = {Math.round((walk - 1) * 80 * 0.5)} kcal.
           </li>
           <li>
-            <strong>From steps:</strong> walking at about 100 steps a minute is moderate activity of about 3 METs.
-            <Cite ids={["tudor-cadence"]} /> Taking away the 1 MET used at rest, each step adds 2 &times; weight (kg)
-            &divide; 6,000 kcal, so 1,000 steps for someone weighing 80 kg is about 27 kcal. Your activity level already
-            allows for everyday walking, so only steps above a usual amount for that level are counted: 2,500 for mostly
-            sitting, 5,000 for lightly active, 7,500 for moderately active and 10,000 for very active, following the step
-            bands of Tudor-Locke and Bassett.<Cite ids={["tudor-steps"]} /> Steps taken during a walk or run you have
-            logged are also left out (about 100 steps a minute walking and 160 running), so they are not counted twice.
+            <strong>From steps:</strong> the same step calories as in your food target above (3 METs at about 100
+            steps a minute, above the everyday steps your activity level allows for).<Cite ids={["tudor-cadence", "tudor-steps"]} />{" "}
+            Steps taken during a walk or run you have logged are left out here (about 100 steps a minute walking and 160
+            running), because that exercise is already counted in the line above.
           </li>
         </ul>
         <p className="mt-3">
