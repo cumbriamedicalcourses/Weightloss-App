@@ -1,5 +1,6 @@
 "use client";
 
+import SourcesLink from "@/components/sources-link";
 import { useState, type FormEvent } from "react";
 import { useJournal } from "@/lib/journal";
 import { store } from "@/lib/store";
@@ -171,6 +172,7 @@ export function FastingProgress() {
             Start a fasting record
           </button>
         )}
+        <SourcesLink anchor="fasting" className="mt-1">Fasting: what the research says, with sources</SourcesLink>
       </section>
     );
   }
@@ -241,6 +243,7 @@ export function FastingProgress() {
           I no longer fast
         </button>
       )}
+      <SourcesLink anchor="fasting" className="mt-1">Fasting: what the research says, with sources</SourcesLink>
     </section>
   );
 }

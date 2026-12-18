@@ -1,5 +1,6 @@
 "use client";
 
+import SourcesLink from "@/components/sources-link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useJournal } from "@/lib/journal";
 import { store } from "@/lib/store";
@@ -174,6 +175,7 @@ export function StepsToday({ date }: { date: string }) {
           </button>
         </form>
       ) : null}
+      <SourcesLink anchor="step-goal" className="mt-1">Your step goal and step calories, with sources</SourcesLink>
     </section>
   );
 }
@@ -270,6 +272,7 @@ export function StepsWeek() {
           </button>
         </div>
       )}
+      <SourcesLink anchor="step-goal" className="mt-1">Why {week.goal.toLocaleString()} steps, with sources</SourcesLink>
     </section>
   );
 }

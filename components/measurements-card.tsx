@@ -1,5 +1,6 @@
 "use client";
 
+import SourcesLink from "@/components/sources-link";
 import { useState, type FormEvent } from "react";
 import { useJournal } from "@/lib/journal";
 import { store } from "@/lib/store";
@@ -107,6 +108,7 @@ export default function MeasurementsCard() {
           <p className="mt-1.5 text-xs text-muted">
             Based on NICE guidance for adults. It is less reliable in pregnancy, with a BMI over 35, and in children.
           </p>
+          <SourcesLink anchor="waist" className="mt-1">Waist-to-height ratio, with sources</SourcesLink>
         </div>
       ) : null}
 

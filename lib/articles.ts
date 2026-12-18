@@ -47,6 +47,12 @@ export const ARTICLES: Article[] = [
       { h: "What to do today" },
       { list: ["Write down everything you eat and drink, including the small things.", "Do not aim for a perfect day. Aim for an honest one.", "Look at the week, not the day."] },
     ],
+    sources: [
+      { text: "Hall KD, Sacks G, Chandramohan D, et al. Quantification of the effect of energy imbalance on bodyweight. The Lancet 2011;378(9793):826-837.", href: "https://doi.org/10.1016/S0140-6736(11)60812-X" },
+      { text: "Wishnofsky M. Caloric equivalents of gained or lost weight. American Journal of Clinical Nutrition 1958;6(5):542-546.", href: "https://doi.org/10.1093/ajcn/6.5.542" },
+      { text: "Mifflin MD, St Jeor ST, Hill LA, et al. A new predictive equation for resting energy expenditure in healthy individuals. American Journal of Clinical Nutrition 1990;51(2):241-247.", href: "https://doi.org/10.1093/ajcn/51.2.241" },
+      { text: "National Institute for Health and Care Excellence. Overweight and obesity management. NICE guideline NG246, 2025.", href: "https://www.nice.org.uk/guidance/ng246" },
+    ],
   },
   {
     slug: "setting-a-realistic-goal",
@@ -67,6 +73,11 @@ export const ARTICLES: Article[] = [
       { list: ["How your clothes fit.", "Your waist measurement.", "How far you can walk, or how many stairs you can climb, without stopping.", "How many days this week you kept your journal."] },
       { p: "These often improve in weeks when the scales do not move, and they are just as real." },
     ],
+    sources: [
+      { text: "National Institute for Health and Care Excellence. Overweight and obesity management. NICE guideline NG246, 2025.", href: "https://www.nice.org.uk/guidance/ng246" },
+      { text: "Wing RR, Lang W, Wadden TA, et al. Benefits of modest weight loss in improving cardiovascular risk factors in overweight and obese individuals with type 2 diabetes. Diabetes Care 2011;34(7):1481-1486.", href: "https://doi.org/10.2337/dc10-2415" },
+      { text: "NHS. Lose weight (Better Health).", href: "https://www.nhs.uk/better-health/lose-weight/" },
+    ],
   },
   {
     slug: "why-the-scales-go-up-and-down",
@@ -86,6 +97,11 @@ export const ARTICLES: Article[] = [
       { p: "Some people like to weigh every day and others once a week. Either works, as long as you compare like with like." },
       { h: "Read the trend" },
       { p: "Look at your Progress chart over three or four weeks. If the line is heading down, your plan is working, whatever today's number says. If it has been flat for a month, it is time to review your portions and your activity." },
+    ],
+    sources: [
+      { text: "Kreitzman SN, Coxon AY, Szaz KF. Glycogen storage: illusions of easy weight loss, excessive weight regain, and distortions in estimates of body composition. American Journal of Clinical Nutrition 1992;56(1 Suppl):292S-293S.", href: "https://doi.org/10.1093/ajcn/56.1.292S" },
+      { text: "Zheng Y, Klem ML, Sereika SM, et al. Self-weighing in weight management: a systematic literature review. Obesity 2015;23(2):256-265.", href: "https://doi.org/10.1002/oby.20946" },
+      { text: "Wishnofsky M. Caloric equivalents of gained or lost weight. American Journal of Clinical Nutrition 1958;6(5):542-546.", href: "https://doi.org/10.1093/ajcn/6.5.542" },
     ],
   },
   {
@@ -112,6 +128,12 @@ export const ARTICLES: Article[] = [
       { h: "When to pause" },
       { p: "If you have been losing weight for several months and feel worn down, a few weeks of eating at your maintenance level can help. You hold your weight, rest from the effort, and start again with more energy. Holding steady is a skill you will need at your goal weight in any case." },
     ],
+    sources: [
+      { text: "Hall KD, Sacks G, Chandramohan D, et al. Quantification of the effect of energy imbalance on bodyweight. The Lancet 2011;378(9793):826-837.", href: "https://doi.org/10.1016/S0140-6736(11)60812-X" },
+      { text: "Byrne NM, Sainsbury A, King NA, et al. Intermittent energy restriction improves weight loss efficiency in obese men: the MATADOR study. International Journal of Obesity 2018;42(2):129-138.", href: "https://doi.org/10.1038/ijo.2017.206" },
+      { text: "Leidy HJ, Clifton PM, Astrup A, et al. The role of protein in weight loss and maintenance. American Journal of Clinical Nutrition 2015;101(6):1320S-1329S.", href: "https://doi.org/10.3945/ajcn.114.084038" },
+      { text: "UK Chief Medical Officers. UK Chief Medical Officers' Physical Activity Guidelines. Department of Health and Social Care, 2019.", href: "https://www.gov.uk/government/publications/physical-activity-guidelines-uk-chief-medical-officers-report" },
+    ],
   },
   {
     slug: "protein-and-feeling-full",
@@ -137,6 +159,12 @@ export const ARTICLES: Article[] = [
         "Keep a high protein snack ready for the time of day you usually get hungry.",
       ] },
     ],
+    sources: [
+      { text: "Leidy HJ, Clifton PM, Astrup A, et al. The role of protein in weight loss and maintenance. American Journal of Clinical Nutrition 2015;101(6):1320S-1329S.", href: "https://doi.org/10.3945/ajcn.114.084038" },
+      { text: "Scientific Advisory Committee on Nutrition. Carbohydrates and Health. Public Health England, 2015.", href: "https://www.gov.uk/government/publications/sacn-carbohydrates-and-health-report" },
+      { text: "Rolls BJ. The relationship between dietary energy density and energy intake. Physiology and Behavior 2009;97(5):609-615.", href: "https://doi.org/10.1016/j.physbeh.2009.03.011" },
+      { text: "NHS. How to get more fibre into your diet.", href: "https://www.nhs.uk/live-well/eat-well/digestive-health/how-to-get-more-fibre-into-your-diet/" },
+    ],
   },
   {
     slug: "eating-out",
@@ -161,6 +189,11 @@ export const ARTICLES: Article[] = [
       { p: "Restaurant meals are hard to count exactly, and that is fine. Take a photo and let the journal estimate it, or search for the closest match and choose a generous portion. A rough entry is far more useful than a blank day." },
       { h: "Afterwards" },
       { p: "One large meal does not undo a week of effort. Go back to your usual routine at the next meal. Do not skip meals the following day to make up for it, because that tends to lead to overeating later." },
+    ],
+    sources: [
+      { text: "Robinson E, Aveyard P, Daley A, et al. Eating attentively: a systematic review and meta-analysis of the effect of food intake memory and awareness on eating. American Journal of Clinical Nutrition 2013;97(4):728-742.", href: "https://doi.org/10.3945/ajcn.112.045245" },
+      { text: "UK Chief Medical Officers. UK Chief Medical Officers' Low Risk Drinking Guidelines. Department of Health, 2016.", href: "https://www.gov.uk/government/publications/alcohol-consumption-advice-on-low-risk-drinking" },
+      { text: "National Institute for Health and Care Excellence. Overweight and obesity management. NICE guideline NG246, 2025.", href: "https://www.nice.org.uk/guidance/ng246" },
     ],
   },
   {
@@ -196,6 +229,13 @@ export const ARTICLES: Article[] = [
       { p: "Diet and zero sugar drinks remove the calories, but they keep your taste for sweetness. The World Health Organization advises against relying on sweeteners to control your weight, because the long term evidence does not show a benefit and raises some concerns. The aim is to cut down on sweet drinks, not simply to replace the sugar." },
       { h: "Write your drinks down" },
       { p: "Log drinks in your journal just like food. Scan the barcode on the can or bottle and the calories are added for you. Seeing the total for yourself is often all it takes." },
+    ],
+    sources: [
+      { text: "World Health Organization. Use of non-sugar sweeteners: WHO guideline. Geneva, 2023.", href: "https://www.who.int/publications/i/item/9789240073616" },
+      { text: "Scientific Advisory Committee on Nutrition. Carbohydrates and Health. Public Health England, 2015.", href: "https://www.gov.uk/government/publications/sacn-carbohydrates-and-health-report" },
+      { text: "NHS. Sugar: the facts.", href: "https://www.nhs.uk/live-well/eat-well/food-types/how-does-sugar-in-our-diet-affect-our-health/" },
+      { text: "NHS. Water, drinks and hydration.", href: "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/" },
+      { text: "Public Health England. McCance and Widdowson's The Composition of Foods Integrated Dataset (CoFID), 2021.", href: "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid" },
     ],
   },
   {
@@ -304,6 +344,12 @@ export const ARTICLES: Article[] = [
       { h: "Using the journal this way" },
       { p: "Keep counting, but glance at more than the total. Look at your protein, at how many days you moved, and at how the week went as a whole. A day slightly over your target with good food, a walk and a full night's sleep is a better day than one under target on biscuits and four hours in bed." },
     ],
+    sources: [
+      { text: "Public Health England. The Eatwell Guide, 2016.", href: "https://www.gov.uk/government/publications/the-eatwell-guide" },
+      { text: "UK Chief Medical Officers. UK Chief Medical Officers' Physical Activity Guidelines. Department of Health and Social Care, 2019.", href: "https://www.gov.uk/government/publications/physical-activity-guidelines-uk-chief-medical-officers-report" },
+      { text: "Spiegel K, Tasali E, Penev P, Van Cauter E. Sleep curtailment in healthy young men is associated with decreased leptin levels, elevated ghrelin levels, and increased hunger and appetite. Annals of Internal Medicine 2004;141(11):846-850.", href: "https://doi.org/10.7326/0003-4819-141-11-200412070-00008" },
+      { text: "National Institute for Health and Care Excellence. Overweight and obesity management. NICE guideline NG246, 2025.", href: "https://www.nice.org.uk/guidance/ng246" },
+    ],
   },
   {
     slug: "intermittent-fasting",
@@ -342,6 +388,12 @@ export const ARTICLES: Article[] = [
       ] },
       { p: "If any of these apply to you, speak to your GP before changing when you eat." },
     ],
+    sources: [
+      { text: "Liu D, Huang Y, Huang C, et al. Calorie restriction with or without time-restricted eating in weight loss. New England Journal of Medicine 2022;386(16):1495-1504.", href: "https://doi.org/10.1056/NEJMoa2114833" },
+      { text: "Trepanowski JF, Kroeger CM, Barnosky A, et al. Effect of alternate-day fasting on weight loss, weight maintenance, and cardioprotection among metabolically healthy obese adults: a randomized clinical trial. JAMA Internal Medicine 2017;177(7):930-938.", href: "https://doi.org/10.1001/jamainternmed.2017.0936" },
+      { text: "Harvie MN, Pegington M, Mattson MP, et al. The effects of intermittent or continuous energy restriction on weight loss and metabolic disease risk markers: a randomized trial in young overweight women. International Journal of Obesity 2011;35(5):714-727.", href: "https://doi.org/10.1038/ijo.2010.171" },
+      { text: "National Institute for Health and Care Excellence. Overweight and obesity management. NICE guideline NG246, 2025.", href: "https://www.nice.org.uk/guidance/ng246" },
+    ],
   },
   {
     slug: "staying-motivated",
@@ -369,6 +421,11 @@ export const ARTICLES: Article[] = [
       { p: "You will have days that go badly. Everyone does. What matters is the next meal, not the last one. People who succeed in the long run are not the ones who never slip. They are the ones who return to their routine quickly and without punishing themselves." },
       { h: "Do not do it alone" },
       { p: "Tell someone what you are doing. A partner, a friend, a colleague or a group. People who have support lose more weight and keep more of it off. Even one person who asks how your week went makes a difference." },
+    ],
+    sources: [
+      { text: "Lally P, van Jaarsveld CHM, Potts HWW, Wardle J. How are habits formed: modelling habit formation in the real world. European Journal of Social Psychology 2010;40(6):998-1009.", href: "https://doi.org/10.1002/ejsp.674" },
+      { text: "Gollwitzer PM, Sheeran P. Implementation intentions and goal achievement: a meta-analysis of effects and processes. Advances in Experimental Social Psychology 2006;38:69-119.", href: "https://doi.org/10.1016/S0065-2601(06)38002-1" },
+      { text: "Wing RR, Jeffery RW. Benefits of recruiting participants with friends and increasing social support for weight loss and maintenance. Journal of Consulting and Clinical Psychology 1999;67(1):132-138.", href: "https://doi.org/10.1037/0022-006X.67.1.132" },
     ],
   },
   {
@@ -399,6 +456,12 @@ export const ARTICLES: Article[] = [
       { h: "Before you start" },
       { p: "If you have a heart condition, chest pain, dizziness, joint problems or have been inactive for a long time, speak to your GP before starting anything strenuous. Start gently and build up." },
     ],
+    sources: [
+      { text: "UK Chief Medical Officers. UK Chief Medical Officers' Physical Activity Guidelines. Department of Health and Social Care, 2019.", href: "https://www.gov.uk/government/publications/physical-activity-guidelines-uk-chief-medical-officers-report" },
+      { text: "NHS. Physical activity guidelines for adults aged 19 to 64.", href: "https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-for-adults-aged-19-to-64/" },
+      { text: "Buffey AJ, Herring MP, Langley CK, et al. The acute effects of interrupting prolonged sitting time in adults with standing and light-intensity walking on biomarkers of cardiometabolic health: a systematic review and meta-analysis. Sports Medicine 2022;52(8):1765-1787.", href: "https://doi.org/10.1007/s40279-022-01649-4" },
+      { text: "Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical Activities. Journal of Sport and Health Science 2024;13(1):6-12.", href: "https://doi.org/10.1016/j.jshs.2023.10.010" },
+    ],
   },
   {
     slug: "looking-after-your-mind",
@@ -426,6 +489,12 @@ export const ARTICLES: Article[] = [
       { p: "The scales measure your body's relationship with gravity on one morning. They say nothing about your value as a person or the effort you are making. If weighing yourself leaves you low for the rest of the day, weigh less often and pay more attention to your habits." },
       { h: "When to seek support" },
       { p: "Please speak to your GP if you have felt low, anxious or hopeless for more than two weeks, if you have lost interest in things you usually enjoy, or if food and weight are taking over your thoughts. In England you can also refer yourself to NHS Talking Therapies without seeing a GP. If you ever feel unable to keep yourself safe, call 999, or call Samaritans free on 116 123 at any time." },
+    ],
+    sources: [
+      { text: "NHS. 5 steps to mental wellbeing.", href: "https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/" },
+      { text: "NHS. NHS Talking Therapies, for anxiety and depression.", href: "https://www.nhs.uk/mental-health/talking-therapies-medicine-treatments/talking-therapies-and-counselling/nhs-talking-therapies/" },
+      { text: "Samaritans. Contact Samaritans, free on 116 123.", href: "https://www.samaritans.org/" },
+      { text: "UK Chief Medical Officers. UK Chief Medical Officers' Low Risk Drinking Guidelines. Department of Health, 2016.", href: "https://www.gov.uk/government/publications/alcohol-consumption-advice-on-low-risk-drinking" },
     ],
   },
   {

@@ -1,5 +1,6 @@
 "use client";
 
+import SourcesLink from "@/components/sources-link";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { formatWeight, proteinTarget } from "@/lib/calc";
@@ -248,6 +249,7 @@ export default function PlanPage() {
             </p>
           </>
         )}
+        <SourcesLink anchor="exercise">Where the exercise plan comes from, with sources</SourcesLink>
       </section>
     </>
   );

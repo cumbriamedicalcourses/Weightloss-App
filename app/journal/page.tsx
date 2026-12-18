@@ -3,6 +3,7 @@
 import { originOf, sourceFields, sourceTag, type SourceTag } from "@/lib/food-source";
 import { nudgeFor, remindersOf } from "@/lib/reminders";
 import Link from "next/link";
+import SourcesLink from "@/components/sources-link";
 import { FastingToday } from "@/components/fasting-card";
 import { StepsToday } from "@/components/steps-card";
 import { ChallengeToday } from "@/components/challenge-card";
@@ -345,6 +346,7 @@ export default function TodayPage() {
             Logged exercise counts towards your plan and is not added to your food allowance.
           </p>
         ) : null}
+        <SourcesLink anchor="target">How your target is worked out, with sources</SourcesLink>
       </section>
 
       {food.length ? (
@@ -387,6 +389,7 @@ export default function TodayPage() {
               {withoutMacros === 1 ? "1 food has" : `${withoutMacros} foods have`} no protein, carbs or fat figures, so these totals may be low.
             </p>
           ) : null}
+          <SourcesLink anchor="protein" className="mt-2">Why {proteinGoal} g of protein, with sources</SourcesLink>
         </section>
       ) : null}
 
@@ -456,6 +459,7 @@ export default function TodayPage() {
             Add an alcoholic drink
           </button>
         </div>
+        <SourcesLink anchor="water" className="mt-1">Water and alcohol guidance, with sources</SourcesLink>
       </section>
 
       <StepsToday key={date} date={date} />
