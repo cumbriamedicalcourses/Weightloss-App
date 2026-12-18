@@ -1,5 +1,6 @@
 "use client";
 
+import SourcesLink from "@/components/sources-link";
 import Link from "next/link";
 import MeasurementsCard from "@/components/measurements-card";
 import { FastingProgress } from "@/components/fasting-card";
@@ -249,6 +250,7 @@ export default function ProgressPage() {
         ) : null}
         <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-muted">One thing for this week</h3>
         <p className="mt-2 rounded-xl bg-leaf-soft px-3.5 py-3 text-ink">{checkIn.suggestion}</p>
+        <SourcesLink anchor="checkin">How your week is summed up, with sources</SourcesLink>
       </section>
 
       <section className="card mt-4 p-5">
@@ -271,6 +273,7 @@ export default function ProgressPage() {
         <p className="mt-3 text-sm text-muted">
           BMI {bmi(currentKg, profile.heightCm).toFixed(1)}. Weigh in at the same time of day for a fair comparison.
         </p>
+        <SourcesLink anchor="bmi" className="mt-1">What BMI means, with sources</SourcesLink>
       </section>
 
       <StepsWeek />

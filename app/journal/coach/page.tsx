@@ -103,6 +103,14 @@ export default function CoachPage() {
         ) : null}
       </div>
       <p className="mt-1 text-muted">Ask about your food, activity, weight or habits. The answers use what you have logged.</p>
+      <p className="mt-1 text-xs text-muted">
+        The coach is an AI and gives general information, not medical advice. It works from the same guidance as the
+        journal&rsquo;s{" "}
+        <Link href="/how-we-calculate#coach" className="font-semibold text-leaf underline-offset-4 hover:underline">
+          sources
+        </Link>{" "}
+        and Learn articles. Always check health questions with your GP or pharmacist.
+      </p>
 
       <div className="mt-4 flex flex-1 flex-col gap-3" aria-live="polite">
         {messages.length === 0 ? (

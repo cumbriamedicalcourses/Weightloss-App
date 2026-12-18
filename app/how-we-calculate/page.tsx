@@ -4,9 +4,9 @@ import LearnChrome from "@/app/learn/chrome";
 import { ACTIVITIES } from "@/lib/activities";
 
 export const metadata: Metadata = {
-  title: "How we calculate",
+  title: "How we calculate, with sources",
   description:
-    "Where every calorie figure in My Weight Loss Journal comes from: food databases, your daily target, exercise and safety limits, with references.",
+    "Where every figure and recommendation in My Weight Loss Journal comes from: food databases, your daily target, protein, BMI, waist-to-height, steps, water, alcohol, exercise, fasting and safety limits, with references.",
 };
 
 interface Ref {
@@ -26,15 +26,22 @@ const REFS: Ref[] = [
   { id: "fao", text: "FAO, WHO and UNU. Human energy requirements. Report of a Joint FAO/WHO/UNU Expert Consultation. FAO Food and Nutrition Technical Report Series 1. Rome, 2004.", href: "https://www.fao.org/4/y5686e/y5686e00.htm" },
   { id: "wishnofsky", text: "Wishnofsky M. Caloric equivalents of gained or lost weight. American Journal of Clinical Nutrition 1958;6(5):542-546.", href: "https://doi.org/10.1093/ajcn/6.5.542" },
   { id: "hall", text: "Hall KD, Sacks G, Chandramohan D, et al. Quantification of the effect of energy imbalance on bodyweight. The Lancet 2011;378(9793):826-837.", href: "https://doi.org/10.1016/S0140-6736(11)60812-X" },
+  { id: "leidy", text: "Leidy HJ, Clifton PM, Astrup A, et al. The role of protein in weight loss and maintenance. American Journal of Clinical Nutrition 2015;101(6):1320S-1329S.", href: "https://doi.org/10.3945/ajcn.114.084038" },
   { id: "nice", text: "National Institute for Health and Care Excellence. Overweight and obesity management. NICE guideline NG246, 2025.", href: "https://www.nice.org.uk/guidance/ng246" },
   { id: "nhlbi", text: "National Heart, Lung, and Blood Institute. Clinical Guidelines on the Identification, Evaluation, and Treatment of Overweight and Obesity in Adults: The Evidence Report. NIH Publication 98-4083, 1998.", href: "https://www.ncbi.nlm.nih.gov/books/NBK2003/" },
   { id: "who", text: "World Health Organization. Obesity: preventing and managing the global epidemic. WHO Technical Report Series 894. Geneva, 2000.", href: "https://iris.who.int/handle/10665/42330" },
   { id: "nice-bmi", text: "National Institute for Health and Care Excellence. BMI: preventing ill health and premature death in black, Asian and other minority ethnic groups. Public health guideline PH46, 2013.", href: "https://www.nice.org.uk/guidance/ph46" },
-  { id: "leidy", text: "Leidy HJ, Clifton PM, Astrup A, et al. The role of protein in weight loss and maintenance. American Journal of Clinical Nutrition 2015;101(6):1320S-1329S.", href: "https://doi.org/10.3945/ajcn.114.084038" },
+  { id: "nhs-bmi", text: "NHS. Overweight and obesity in adults.", href: "https://www.nhs.uk/conditions/overweight-and-obesity/" },
   { id: "ainsworth", text: "Ainsworth BE, Haskell WL, Herrmann SD, et al. 2011 Compendium of Physical Activities: a second update of codes and MET values. Medicine and Science in Sports and Exercise 2011;43(8):1575-1581.", href: "https://doi.org/10.1249/MSS.0b013e31821ece12" },
   { id: "herrmann", text: "Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical Activities: a third update of the energy costs of human activities. Journal of Sport and Health Science 2024;13(1):6-12.", href: "https://doi.org/10.1016/j.jshs.2023.10.010" },
   { id: "cmo", text: "UK Chief Medical Officers. UK Chief Medical Officers' Physical Activity Guidelines. Department of Health and Social Care, 2019.", href: "https://www.gov.uk/government/publications/physical-activity-guidelines-uk-chief-medical-officers-report" },
   { id: "tudor-cadence", text: "Tudor-Locke C, Han H, Aguiar EJ, et al. How fast is fast enough? Walking cadence (steps/min) as a practical estimate of intensity in adults: a narrative review. British Journal of Sports Medicine 2018;52(12):776-788.", href: "https://doi.org/10.1136/bjsports-2017-097628" },
+  { id: "paluch", text: "Paluch AE, Bajpai S, Bassett DR, et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. The Lancet Public Health 2022;7(3):e219-e228.", href: "https://doi.org/10.1016/S2468-2667(21)00302-9" },
+  { id: "eatwell", text: "Public Health England. The Eatwell Guide, 2016.", href: "https://www.gov.uk/government/publications/the-eatwell-guide" },
+  { id: "nhs-water", text: "NHS. Water, drinks and hydration.", href: "https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/water-drinks-nutrition/" },
+  { id: "liu", text: "Liu D, Huang Y, Huang C, et al. Calorie restriction with or without time-restricted eating in weight loss. New England Journal of Medicine 2022;386(16):1495-1504.", href: "https://doi.org/10.1056/NEJMoa2114833" },
+  { id: "trepanowski", text: "Trepanowski JF, Kroeger CM, Barnosky A, et al. Effect of alternate-day fasting on weight loss, weight maintenance, and cardioprotection among metabolically healthy obese adults: a randomized clinical trial. JAMA Internal Medicine 2017;177(7):930-938.", href: "https://doi.org/10.1001/jamainternmed.2017.0936" },
+  { id: "burke", text: "Burke LE, Wang J, Sevick MA. Self-monitoring in weight loss: a systematic review of the literature. Journal of the American Dietetic Association 2011;111(1):92-102.", href: "https://doi.org/10.1016/j.jada.2010.10.008" },
 ];
 
 const NUM = Object.fromEntries(REFS.map((r, i) => [r.id, i + 1]));
@@ -63,22 +70,31 @@ const walk = ACTIVITIES.find((a) => a.name === "Walking, brisk")?.met ?? 4.3;
 
 export default function HowWeCalculatePage() {
   return (
-    <LearnChrome note="Calorie figures are estimates to help you keep a journal. They are not medical advice.">
+    <LearnChrome note="These figures are estimates to help you keep a journal. They are general information, not medical advice.">
       <h1 className="mt-6 font-display text-4xl text-ink">How we calculate</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted">
-        Every calorie figure in the journal comes from a published source or a stated formula. This page lists them all, so
-        you, or your GP, can check any number.
+        Every figure and recommendation in the journal comes from a published source or a stated formula. This page lists
+        them all, with links, so you, or your GP, can check any number. In the app, the &ldquo;with sources&rdquo; links
+        under each figure open the matching part of this page.
       </p>
-      <p className="mt-3 text-sm text-muted">Last updated 16 December 2026</p>
+      <p className="mt-3 text-sm text-muted">Last updated 18 December 2026</p>
 
       <nav aria-label="On this page" className="card mt-6 max-w-2xl p-4 text-sm">
         <ul className="grid gap-1.5 sm:grid-cols-2">
           <li><a href="#food" className="text-leaf hover:underline">Calories in food and drink</a></li>
           <li><a href="#target" className="text-leaf hover:underline">Your daily calorie target</a></li>
+          <li><a href="#protein" className="text-leaf hover:underline">Your protein goal</a></li>
           <li><a href="#safety" className="text-leaf hover:underline">Safety limits</a></li>
+          <li><a href="#bmi" className="text-leaf hover:underline">BMI</a></li>
+          <li><a href="#waist" className="text-leaf hover:underline">Waist-to-height ratio</a></li>
           <li><a href="#exercise" className="text-leaf hover:underline">Exercise</a></li>
           <li><a href="#steps" className="text-leaf hover:underline">Steps and your food target</a></li>
+          <li><a href="#step-goal" className="text-leaf hover:underline">Your daily step goal</a></li>
           <li><a href="#deficit" className="text-leaf hover:underline">Your daily deficit</a></li>
+          <li><a href="#water" className="text-leaf hover:underline">Water and alcohol</a></li>
+          <li><a href="#fasting" className="text-leaf hover:underline">Intermittent fasting</a></li>
+          <li><a href="#checkin" className="text-leaf hover:underline">Weekly check-in and GP report</a></li>
+          <li><a href="#coach" className="text-leaf hover:underline">The coach and Learn articles</a></li>
           <li><a href="#limits" className="text-leaf hover:underline">How precise these figures are</a></li>
           <li><a href="#references" className="text-leaf hover:underline">References</a></li>
         </ul>
@@ -154,6 +170,7 @@ export default function HowWeCalculatePage() {
             latest weight, and if you set a goal date it re-paces the plan each week.
           </li>
         </ol>
+        <H2 id="protein">Your protein goal</H2>
         <p className="mt-3">
           Protein is set at 1.2 g per kilogram of body weight, kept between 60 g and 120 g a day, to help protect muscle and
           keep you full while you lose weight.<Cite ids={["leidy"]} />
@@ -179,6 +196,23 @@ export default function HowWeCalculatePage() {
             <Cite ids={["nice"]} />
           </li>
         </ul>
+
+        <H2 id="bmi">BMI</H2>
+        <p className="mt-3">
+          Body mass index is your weight in kilograms divided by your height in metres squared. The journal uses the
+          standard adult ranges: under 18.5 underweight, 18.5 to 24.9 healthy, 25 to 29.9 overweight and 30 or more
+          living with obesity.<Cite ids={["who", "nhs-bmi"]} /> BMI is a quick screening measure. It does not tell fat from
+          muscle, and in people from Black, Asian and some other ethnic backgrounds health risks start at a lower BMI, from
+          23 and 27.5.<Cite ids={["nice-bmi"]} />
+        </p>
+
+        <H2 id="waist">Waist-to-height ratio</H2>
+        <p className="mt-3">
+          Your waist measurement divided by your height, both in the same unit. NICE advises keeping your waist to less than
+          half your height. The journal shows the bands NICE uses for adults: 0.4 to 0.49 healthy, 0.5 to 0.59 increased
+          health risk, and 0.6 or more high health risk.<Cite ids={["nice"]} /> It is not used in pregnancy, and NICE
+          advises it alongside BMI for adults with a BMI under 35.
+        </p>
 
         <H2 id="exercise">Exercise</H2>
         <p className="mt-3">
@@ -226,6 +260,15 @@ export default function HowWeCalculatePage() {
           overeat. Leaving some uneaten helps you lose weight a little faster.
         </p>
 
+        <H2 id="step-goal">Your daily step goal</H2>
+        <p className="mt-3">
+          The suggested goal is 7,000 steps a day, and you can change it. A large analysis of 15 studies found that the
+          risk of early death fell as daily steps rose, levelling off at about 6,000 to 8,000 steps a day for adults aged
+          60 and over and 8,000 to 10,000 for younger adults.<Cite ids={["paluch"]} /> 7,000 is a realistic first goal on
+          the way, and any increase from where you are now helps. Steps also count towards the UK advice of 150 minutes of
+          moderate activity a week.<Cite ids={["cmo"]} />
+        </p>
+
         <H2 id="deficit">Your daily deficit: food, exercise and steps</H2>
         <p className="mt-3">
           Near the bottom of the Today page, the journal adds up your calorie deficit for the day, for information only.
@@ -251,6 +294,43 @@ export default function HowWeCalculatePage() {
           The weekly total adds up the days with food logged in the last seven days, and divides by 7,700 kcal to give a rough
           figure in kilograms of body fat.<Cite ids={["wishnofsky"]} /> A day with meals left out will look better than it
           really was.
+        </p>
+
+        <H2 id="water">Water and alcohol</H2>
+        <p className="mt-3">
+          The water goal is 8 glasses a day. UK guidance is 6 to 8 cups or glasses of fluid a day, more in hot weather or
+          when you are active, with water as the main drink.<Cite ids={["eatwell", "nhs-water"]} /> The weekly check-in
+          counts days with 6 glasses or more.
+        </p>
+        <p className="mt-3">
+          Alcohol is counted in UK units: millilitres times the strength (% ABV), divided by 1,000. The journal compares your
+          week with the UK Chief Medical Officers&rsquo; advice to drink no more than 14 units a week, spread over three or
+          more days.<Cite ids={["units"]} />
+        </p>
+
+        <H2 id="fasting">Intermittent fasting</H2>
+        <p className="mt-3">
+          The fasting record only keeps track of the eating pattern you choose. It does not change your calorie target.
+          Trials comparing fasting with ordinary daily calorie reduction find similar weight loss when total calories are
+          the same,<Cite ids={["liu", "trepanowski"]} /> so the journal treats fasting as one way to eat less, not as extra
+          weight loss. People with diabetes, who are pregnant or breastfeeding, or who have had an eating disorder should
+          speak to their GP first.<Cite ids={["nice"]} />
+        </p>
+
+        <H2 id="checkin">Weekly check-in and GP report</H2>
+        <p className="mt-3">
+          The weekly check-in and the GP report add up what you have written in your journal: days logged, average calories
+          and protein, exercise minutes, alcohol units and weight change. Nothing is diagnosed. Keeping a record like this
+          is one of the habits most strongly linked with losing weight.<Cite ids={["burke"]} /> The figures are compared
+          with the targets and guidance on this page, and the report lists its sources at the foot so your GP can check
+          them.
+        </p>
+
+        <H2 id="coach">The coach and Learn articles</H2>
+        <p className="mt-3">
+          The coach is an AI (Claude, made by Anthropic). It answers using your own journal and the same guidance as this
+          page and the Learn articles. It gives general information, not medical advice, and does not advise on medicines.
+          Each Learn article lists its sources at the end, with links.
         </p>
 
         <H2 id="limits">How precise these figures are</H2>

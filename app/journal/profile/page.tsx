@@ -416,7 +416,17 @@ export default function ProfilePage() {
       </form>
 
       {!isNew ? (
-        <Link href="/journal/membership" className="card mt-10 flex items-center justify-between gap-3 p-4 transition hover:border-leaf">
+        <Link href="/how-we-calculate" className="card mt-10 flex items-center justify-between gap-3 p-4 transition hover:border-leaf">
+          <span>
+            <span className="block font-semibold text-ink">Health sources and references</span>
+            <span className="block text-sm text-muted">Where every figure and recommendation comes from</span>
+          </span>
+          <span aria-hidden className="text-xl text-leaf">›</span>
+        </Link>
+      ) : null}
+
+      {!isNew ? (
+        <Link href="/journal/membership" className="card mt-3 flex items-center justify-between gap-3 p-4 transition hover:border-leaf">
           <span>
             <span className="block font-semibold text-ink">Membership</span>
             <span className="block text-sm text-muted">{native ? "Your membership" : "Your plan, payments and cancelling"}</span>
