@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LearnChrome from "@/app/learn/chrome";
+import { launchOfferLive } from "@/lib/membership";
 import { FACEBOOK_GROUP } from "@/lib/challenge";
 import { gymBySlug } from "@/lib/gyms";
-import { FRIEND_TRIAL_DAYS, GUARANTEE_DAYS, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
+import { FRIEND_TRIAL_DAYS, GUARANTEE_DAYS, LAUNCH_OFFER_LINE, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
 import { YOUTUBE_CHANNEL } from "@/lib/videos";
 import ClaimGym from "./claim";
 
@@ -61,6 +62,7 @@ export default async function GymPage({ params }: PageProps<"/gym/[slug]">) {
           After the trial, membership is {monthly?.price} {monthly?.per} or {yearly?.price} {yearly?.per}. Cancel any time before
           the trial ends and you pay nothing.
         </li>
+        {launchOfferLive() ? <li>{LAUNCH_OFFER_LINE}</li> : null}
         <li>{GUARANTEE_DAYS}-day money-back guarantee on your first payment.</li>
         <li>For adults aged 18 and over. The free trial is offered once per person.</li>
         <li>Memberships are started on this website, not in the iPhone or Android app. Once you have an account, sign in to the phone app with the same email.</li>
