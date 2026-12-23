@@ -5,6 +5,8 @@ export type WeightUnit = "kg" | "lb" | "st";
 /** How much planned exercise the person has chosen. "none" leaves the whole calorie gap to food. */
 export type ExerciseLevel = "none" | "starting" | "building" | "active";
 export type ActivityLevel = "sedentary" | "light" | "moderate" | "active";
+/** Pregnancy or breastfeeding, which turns weight-loss targets off or limits them. */
+export type Maternity = "pregnant" | "breastfeeding";
 
 export interface Profile {
   name: string;
@@ -44,6 +46,12 @@ export interface Profile {
   glp1?: Glp1;
   /** The 90-day habit challenge, for people who join it. */
   challenge?: Challenge;
+  /** Set when the person is pregnant or breastfeeding. Null or missing means neither. */
+  maternity?: Maternity | null;
+  /** The baby's due date (YYYY-MM-DD), when pregnant and the person gave it. */
+  dueDate?: string | null;
+  /** The baby's date of birth (YYYY-MM-DD), when breastfeeding. */
+  babyBorn?: string | null;
 }
 
 export type ChallengeFeeling = "good" | "okay" | "hard";

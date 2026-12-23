@@ -4,7 +4,30 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { dayKey } from "@/lib/dates";
 import { useJournal } from "@/lib/journal";
-import { loadChoice, loadSwaps, saveChoice, saveSwaps, swapKey, swapsFor, type SwapMap } from "@/lib/plan-choice";
+import {
+  loadChoice,
+  loadMaternityChoice,
+  loadPlanKind,
+  loadSwaps,
+  maternityPlanId,
+  saveChoice,
+  saveMaternityChoice,
+  savePlanKind,
+  saveSwaps,
+  swapKey,
+  swapsFor,
+  type MaternityChoice,
+  type SwapMap,
+} from "@/lib/plan-choice";
+import {
+  CUISINES,
+  MATERNITY_DIETS,
+  MILKS,
+  STAGES,
+  maternityDay,
+  maternityOptions,
+  stageFor,
+} from "@/lib/maternity";
 import {
   BANDS,
   DAY_NAMES,
@@ -61,8 +84,70 @@ function Chips<T extends string | number>({
   );
 }
 
+type Kind = "weightloss" | "maternity";
+const KINDS: { id: Kind; label: string }[] = [
+  { id: "weightloss", label: "Weight loss" },
+  { id: "maternity", label: "Pregnancy and breastfeeding" },
+];
+
+function MaternityNote({ stage }: { stage: MaternityChoice["stage"] }) {
+  const cite = (href: string, text: string) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-leaf underline-offset-4 hover:underline">
+      {text}
+    </a>
+  );
+  if (stage === "breastfeeding") {
+    return (
+      <div className="space-y-2 rounded-xl bg-leaf-soft px-3.5 py-3 text-sm text-ink">
+        <p>
+          You do not need a special diet while breastfeeding. Feeding only breast milk takes about 330 extra calories a
+          day, so each day here includes one extra snack. Have at least 2 portions of fish a week, but no more than 2 of
+          oily fish. Take 10 micrograms of vitamin D a day, and give your baby the vitamin D drops your health visitor
+          advises. Keep caffeine under 200 mg a day.
+        </p>
+        <p>
+          If you want to lose weight, wait until after your 6 to 8 week check, and lose it slowly. Speak to your health
+          visitor or GP if you are unsure.
+        </p>
+        <p className="text-muted">
+          Sources: {cite("https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/breastfeeding-and-lifestyle/diet/", "NHS, breastfeeding and diet")},{" "}
+          {cite("https://www.gov.uk/government/publications/nutrition-and-maternal-weight-outcomes-sacn-report/nutrition-and-maternal-weight-outcomes-sacn-report-summary", "SACN 2026")}.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-2 rounded-xl bg-leaf-soft px-3.5 py-3 text-sm text-ink">
+      <p>
+        This is a healthy eating plan, not a weight-loss plan. Trying to lose weight is not advised while you are
+        pregnant. You do not need to eat for two: in the last 3 months, add one extra snack of about 200 calories a day
+        {stage === "late" ? ", which this plan already includes" : ""}. Eat to your appetite, and your midwife will check
+        your weight and how your baby is growing.
+      </p>
+      <p>
+        Take 400 micrograms of folic acid a day until you are 12 weeks pregnant (your GP may advise 5 mg) and 10
+        micrograms of vitamin D a day. Do not take vitamin A (retinol) or fish liver oil supplements. Keep caffeine under
+        200 mg a day, about 2 mugs of instant coffee, and do not drink alcohol.
+      </p>
+      <p>
+        These plans already leave out foods that are not safe in pregnancy, keep oily fish to 2 portions a week and use
+        only pasteurised dairy. British Lion eggs can be eaten runny; cook other eggs well. If you have diabetes,
+        gestational diabetes, anaemia or any condition that needs a special diet, follow the advice of your midwife, GP
+        or diabetes team instead.
+      </p>
+      <p className="text-muted">
+        Sources: {cite("https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/", "NHS, foods to avoid in pregnancy")},{" "}
+        {cite("https://www.nhs.uk/pregnancy/keeping-well/vitamins-supplements-and-nutrition/", "NHS, vitamins in pregnancy")},{" "}
+        {cite("https://www.gov.uk/government/publications/nutrition-and-maternal-weight-outcomes-sacn-report/nutrition-and-maternal-weight-outcomes-sacn-report-summary", "SACN 2026")}.
+      </p>
+    </div>
+  );
+}
+
 export default function PlansPage() {
   const { user, profile, target } = useJournal();
+  const [kind, setKind] = useState<Kind>(() => (profile?.maternity ? "maternity" : "weightloss"));
+  const [mat, setMat] = useState<MaternityChoice>(() => ({ cuisine: "western", diet: "any", stage: stageFor(profile), milk: "semi" }));
   const suggested = nearestBand(target);
   const [diet, setDiet] = useState<Diet>("any");
   const [band, setBand] = useState<Band>(suggested);
@@ -79,8 +164,23 @@ export default function PlansPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved.diet) setDiet(saved.diet);
     if (saved.band) setBand(saved.band);
+    const m = loadMaternityChoice();
+    // The stage follows the profile when it says pregnant or breastfeeding.
+    setMat((c) => ({ ...c, ...m, ...(profile?.maternity ? { stage: stageFor(profile) } : {}) }));
+    if (!profile?.maternity) {
+      const k = loadPlanKind();
+      if (k) setKind(k);
+    }
     setSwaps(loadSwaps());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function chooseMaternity(next: Partial<MaternityChoice>) {
+    const value = { ...mat, ...next };
+    setMat(value);
+    setSwapping(null);
+    saveMaternityChoice(value);
+  }
 
   function choose(next: { diet?: Diet; band?: Band }) {
     const value = { diet: next.diet ?? diet, band: next.band ?? band };
@@ -93,19 +193,26 @@ export default function PlansPage() {
   /** Use dish `index` for this meal today, or go back to the plan's own with null. */
   function swap(meal: MainMeal, index: number | null) {
     const next = { ...swaps };
-    if (index === null || index === day) delete next[swapKey(diet, day, meal)];
-    else next[swapKey(diet, day, meal)] = index;
+    if (index === null || index === day) delete next[swapKey(planId, day, meal)];
+    else next[swapKey(planId, day, meal)] = index;
     setSwaps(next);
     saveSwaps(next);
     setSwapping(null);
   }
 
+  const maternity = kind === "maternity";
+  const planId = maternity ? maternityPlanId(mat.cuisine, mat.diet) : diet;
+
   if (!profile) return null;
 
-  const daySwaps = swapsFor(swaps, diet, day);
-  const meals = planDay(diet, band, day, daySwaps);
+  const daySwaps = swapsFor(swaps, planId, day);
+  const meals = maternity
+    ? maternityDay(mat.cuisine, mat.diet, mat.stage, day, daySwaps, mat.milk)
+    : planDay(diet, band, day, daySwaps);
+  const options = (meal: MainMeal) => (maternity ? maternityOptions(mat.cuisine, mat.diet, meal, mat.milk) : mainOptions(diet, meal));
   const today = dayKey();
-  const keyFor = (m: Meal) => `${today}|${diet}|${band}|${day}|${m}`;
+  const keyFor = (m: Meal) =>
+    maternity ? `${today}|${planId}|${mat.stage}|${mat.milk}|${day}|${m}` : `${today}|${diet}|${band}|${day}|${m}`;
   const swappable = (m: Meal): m is MainMeal => m !== "snack";
 
   function log(list: PlanMeal[]) {
@@ -135,11 +242,33 @@ export default function PlansPage() {
     <>
       <h1 className="font-display text-2xl text-ink">Meal plans</h1>
       <p className="mt-1 text-muted">
-        Seven days of meals for your calorie target. Tap “I ate this” and the meal goes straight into today&apos;s journal.
+        {maternity ? "Seven days of healthy meals for pregnancy and breastfeeding." : "Seven days of meals for your calorie target."} Tap “I ate this” and the meal goes straight into today&apos;s journal.
         Not keen on a dish? Tap “Swap” to pick another.
       </p>
 
       <div className="mt-5 space-y-4">
+        <Chips
+          label="Plan"
+          options={KINDS}
+          value={kind}
+          onChange={(v) => {
+            setKind(v);
+            savePlanKind(v);
+            setSwapping(null);
+          }}
+        />
+      </div>
+
+      {maternity ? (
+        <div className="mt-4 space-y-4">
+          <Chips label="Stage" options={STAGES} value={mat.stage} onChange={(v) => chooseMaternity({ stage: v })} />
+          <Chips label="Meals" options={CUISINES} value={mat.cuisine} onChange={(v) => chooseMaternity({ cuisine: v })} />
+          <Chips label="Way of eating" options={MATERNITY_DIETS} value={mat.diet} onChange={(v) => chooseMaternity({ diet: v })} />
+          <Chips label="Milk" options={MILKS} value={mat.milk} onChange={(v) => chooseMaternity({ milk: v })} />
+          <MaternityNote stage={mat.stage} />
+        </div>
+      ) : (
+      <div className="mt-4 space-y-4">
         <Chips label="Way of eating" options={DIETS} value={diet} onChange={(v) => choose({ diet: v })} />
         <Chips
           label="Calories a day"
@@ -156,7 +285,13 @@ export default function PlansPage() {
             medication or have a health condition.
           </p>
         ) : null}
+        {profile.maternity ? (
+          <p className="rounded-xl bg-clay-soft px-3.5 py-3 text-sm text-clay">
+            These plans are for weight loss. While you are pregnant or breastfeeding, use the pregnancy and breastfeeding plans instead.
+          </p>
+        ) : null}
       </div>
+      )}
 
       <div className="mt-6 flex gap-1 overflow-x-auto pb-1" role="tablist" aria-label="Day of the week">
         {DAY_NAMES.map((name, i) => (
@@ -232,7 +367,7 @@ export default function PlansPage() {
                       ) : null}
                       {main && swapping === main ? (
                         <ul className="mt-1 rounded-xl bg-leaf-soft p-1" aria-label={`Other ${MEAL_LABEL[main].toLowerCase()} choices`}>
-                          {mainOptions(diet, main).map((o, index) =>
+                          {options(main).map((o, index) =>
                             o.name === i.name ? null : (
                               <li key={o.name}>
                                 <button

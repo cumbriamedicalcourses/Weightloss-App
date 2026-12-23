@@ -13,6 +13,7 @@ import { useJournal } from "@/lib/journal";
 import { DAY_NAMES, nearestBand } from "@/lib/plans";
 import { store } from "@/lib/store";
 import { target as planTarget } from "@/lib/target";
+import { isPregnant } from "@/lib/maternity";
 import type { Entry } from "@/lib/types";
 
 export default function PlanPage() {
@@ -32,7 +33,8 @@ export default function PlanPage() {
 
   const unit = profile?.weightUnit ?? "kg";
   const review = useMemo(() => {
-    if (!profile) return null;
+    // The weekly review is about weight loss, which is switched off in pregnancy.
+    if (!profile || isPregnant(profile)) return null;
     const plan = planTarget(profile, currentKg, today);
     const longDate = (d: string) => parseDay(d).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
     return planReview({
@@ -95,7 +97,13 @@ export default function PlanPage() {
 
       <section className="card mt-4 p-5" aria-label="Target">
         <h2 className="font-semibold text-ink">Target</h2>
-        {plan.reached ? (
+        {isPregnant(profile) ? (
+          <p className="mt-1 text-ink">
+            While you are pregnant there is no weight-loss target. Your plan is healthy eating at about{" "}
+            {target.toLocaleString()} kcal a day.{" "}
+            <Link href="/journal/plans" className="font-semibold text-leaf hover:underline">See the pregnancy meal plans</Link>
+          </p>
+        ) : plan.reached ? (
           <p className="mt-1 text-ink">You have reached {formatWeight(profile.goalWeightKg, unit)}. Well done.</p>
         ) : (
           <>

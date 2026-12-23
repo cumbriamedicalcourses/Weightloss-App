@@ -24,6 +24,8 @@ export default function DeficitCard({
   weightKg: number;
   isToday: boolean;
 }) {
+  // There is no calorie gap to track in pregnancy.
+  if (profile.maternity === "pregnant") return null;
   const day = dayDeficit(profile, entries, date, weightKg);
   if (!day.logged) return null;
   const week = weekDeficit(profile, entries, date, weightKg);

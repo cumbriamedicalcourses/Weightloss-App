@@ -31,6 +31,11 @@ const REFS: Ref[] = [
   { id: "nhlbi", text: "National Heart, Lung, and Blood Institute. Clinical Guidelines on the Identification, Evaluation, and Treatment of Overweight and Obesity in Adults: The Evidence Report. NIH Publication 98-4083, 1998.", href: "https://www.ncbi.nlm.nih.gov/books/NBK2003/" },
   { id: "who", text: "World Health Organization. Obesity: preventing and managing the global epidemic. WHO Technical Report Series 894. Geneva, 2000.", href: "https://iris.who.int/handle/10665/42330" },
   { id: "nice-bmi", text: "National Institute for Health and Care Excellence. BMI: preventing ill health and premature death in black, Asian and other minority ethnic groups. Public health guideline PH46, 2013.", href: "https://www.nice.org.uk/guidance/ph46" },
+  { id: "sacn-maternal", text: "Scientific Advisory Committee on Nutrition. Nutrition and maternal weight outcomes. SACN report, 2026.", href: "https://www.gov.uk/government/publications/nutrition-and-maternal-weight-outcomes-sacn-report" },
+  { id: "nice-ng247", text: "National Institute for Health and Care Excellence. Maternal and child nutrition: nutrition and weight management in pregnancy, and nutrition in children up to 5 years. NICE guideline NG247, 2025.", href: "https://www.nice.org.uk/guidance/ng247" },
+  { id: "nhs-preg-foods", text: "NHS. Foods to avoid in pregnancy.", href: "https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/" },
+  { id: "nhs-preg-vitamins", text: "NHS. Vitamins, supplements and nutrition in pregnancy.", href: "https://www.nhs.uk/pregnancy/keeping-well/vitamins-supplements-and-nutrition/" },
+  { id: "nhs-bf-diet", text: "NHS. Breastfeeding and diet.", href: "https://www.nhs.uk/conditions/baby/breastfeeding-and-bottle-feeding/breastfeeding-and-lifestyle/diet/" },
   { id: "nhs-bmi", text: "NHS. Overweight and obesity in adults.", href: "https://www.nhs.uk/conditions/overweight-and-obesity/" },
   { id: "ainsworth", text: "Ainsworth BE, Haskell WL, Herrmann SD, et al. 2011 Compendium of Physical Activities: a second update of codes and MET values. Medicine and Science in Sports and Exercise 2011;43(8):1575-1581.", href: "https://doi.org/10.1249/MSS.0b013e31821ece12" },
   { id: "herrmann", text: "Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical Activities: a third update of the energy costs of human activities. Journal of Sport and Health Science 2024;13(1):6-12.", href: "https://doi.org/10.1016/j.jshs.2023.10.010" },
@@ -194,6 +199,25 @@ export default function HowWeCalculatePage() {
           <li>
             Suggested first goals are a loss of 5% or 10% of body weight, where much of the health benefit comes.
             <Cite ids={["nice"]} />
+          </li>
+        </ul>
+
+        <H2 id="pregnancy">Pregnancy and breastfeeding</H2>
+        <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-leaf">
+          <li>
+            If you tell the journal you are pregnant, it sets no weight-loss target, pace or goal date, because trying to
+            lose weight is not advised in pregnancy. The food target is 2,000 kcal a day, the UK reference intake for
+            women, rising by 200 kcal in the last 3 months.<Cite ids={["sacn-maternal", "nice-ng247"]} />
+          </li>
+          <li>
+            If you are breastfeeding, the journal adds 330 kcal a day, the extra energy for feeding only breast milk. Weight
+            loss is offered only from 6 weeks after the birth, at no more than 0.5 kg a week, and the target never goes
+            below 1,800 kcal a day.<Cite ids={["sacn-maternal", "nhs-bf-diet"]} />
+          </li>
+          <li>
+            The pregnancy and breastfeeding meal plans are counted from the same UK food tables as the other plans
+            <Cite ids={["cofid"]} />, leave out foods the NHS advises avoiding in pregnancy, keep oily fish to 2 portions a
+            week and use only pasteurised dairy.<Cite ids={["nhs-preg-foods", "nhs-preg-vitamins"]} />
           </li>
         </ul>
 

@@ -1,4 +1,5 @@
 import { isOlder, weeklyExtraKcal } from "./exercise-plan";
+import { BREASTFEEDING_EXTRA, BREASTFEEDING_FLOOR, allowedPace, isBreastfeeding, isPregnant, pregnancyTarget } from "./maternity";
 import type { ActivityLevel, Profile, WeightUnit } from "./types";
 
 export const KG_PER_LB = 0.45359237;
@@ -44,12 +45,21 @@ export function activityExtra(p: Profile, weightKg: number) {
   return Math.max(0, weeklyExtraKcal(p.exerciseLevel, weightKg, isOlder(p.birthYear, new Date().getFullYear())) / 7);
 }
 
-/** Calories to eat in a day. Food alone carries the planned gap; exercise is never added back. */
+/**
+ * Calories to eat in a day. Food alone carries the planned gap; exercise is never added back.
+ * While pregnant there is no gap at all: the target is the healthy eating plan's
+ * 2,000 kcal (2,200 in the last 3 months). While breastfeeding the extra 330 kcal
+ * is added, any loss is gentle and starts 6 weeks after the birth, and the
+ * target never goes below 1,800.
+ */
 export function dailyTarget(p: Profile, weightKg: number, year: number) {
-  if (p.customTarget && p.customTarget > 0) return Math.round(p.customTarget);
-  const deficit = (p.pacePerWeekKg * KCAL_PER_KG) / 7;
-  const target = maintenance(p, weightKg, year) - deficit;
-  return Math.round(Math.max(target, safeFloor(p.sex)) / 10) * 10;
+  if (isPregnant(p)) return pregnancyTarget(p);
+  const nursing = isBreastfeeding(p);
+  const floor = nursing ? BREASTFEEDING_FLOOR : safeFloor(p.sex);
+  if (p.customTarget && p.customTarget > 0) return Math.round(nursing ? Math.max(p.customTarget, floor) : p.customTarget);
+  const deficit = (allowedPace(p, p.pacePerWeekKg) * KCAL_PER_KG) / 7;
+  const target = maintenance(p, weightKg, year) + (nursing ? BREASTFEEDING_EXTRA : 0) - deficit;
+  return Math.round(Math.max(target, floor) / 10) * 10;
 }
 
 /** The fastest loss the journal will plan for, in kg a week. */

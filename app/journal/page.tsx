@@ -17,6 +17,7 @@ import AddFood from "@/components/add-food";
 import SaveMeal from "@/components/save-meal";
 import { addDays, dayKey, friendlyDay, parseDay } from "@/lib/dates";
 import { target as planTarget } from "@/lib/target";
+import { breastfeedingLossFrom, isBreastfeeding, isPregnant, latePregnancy } from "@/lib/maternity";
 import { formatWeight, proteinTarget } from "@/lib/calc";
 import { WATER_GOAL, totalUnits } from "@/lib/drinks";
 import { useJournal } from "@/lib/journal";
@@ -259,7 +260,28 @@ export default function TodayPage() {
             Your plan
           </Link>
         </div>
-        {plan.reached ? (
+        {isPregnant(profile) ? (
+          <>
+            <p className="mt-1 font-display text-2xl">Healthy eating while you&apos;re pregnant</p>
+            <p className="mt-1 text-sm text-white/90">
+              About {target.toLocaleString()} kcal a day
+              {latePregnancy(profile) ? ", including 200 extra for the last 3 months" : ""}. There is no weight-loss
+              target in pregnancy. Eat to your appetite, and your midwife will check your weight.{" "}
+              <Link href="/journal/plans" className="font-semibold underline underline-offset-4">Pregnancy meal plans</Link>
+            </p>
+          </>
+        ) : isBreastfeeding(profile) && plan.paceKg === 0 ? (
+          <>
+            <p className="mt-1 font-display text-2xl">Healthy eating while breastfeeding</p>
+            <p className="mt-1 text-sm text-white/90">
+              About {target.toLocaleString()} kcal a day, including 330 extra for breastfeeding.
+              {breastfeedingLossFrom(profile) && dayKey() < (breastfeedingLossFrom(profile) as string)
+                ? " Gentle weight loss can start after your 6 to 8 week check."
+                : " Choose a pace in your profile if you would like to lose weight gently."}{" "}
+              <Link href="/journal/plans" className="font-semibold underline underline-offset-4">Breastfeeding meal plans</Link>
+            </p>
+          </>
+        ) : plan.reached ? (
           <p className="mt-1 font-display text-2xl">You have reached {formatWeight(profile.goalWeightKg, unit)}. Well done.</p>
         ) : (
           <>
