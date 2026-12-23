@@ -7,13 +7,14 @@ import { AuthProvider, authMessage, useAuth } from "@/lib/auth";
 import { Logo } from "@/components/logo";
 import { useNativeApp } from "@/lib/native";
 
-function Form() {
+function Form({ inApp }: { inApp: boolean }) {
   const auth = useAuth();
   const router = useRouter();
   const params = useSearchParams();
-  // The phone apps only sign in to existing accounts: Google blocks its sign-in
-  // inside apps like this one, and memberships are not sold in the apps.
-  const native = useNativeApp();
+  // The phone apps only sign in to existing accounts with an email and password.
+  // They offer no third-party sign-in (Google blocks its sign-in inside apps like
+  // this one) and memberships are not sold in the apps.
+  const native = Boolean(useNativeApp()) || inApp;
   const [chosenMode, setMode] = useState<"signin" | "signup">(params.get("new") ? "signup" : "signin");
   const mode = native ? "signin" : chosenMode;
   const [name, setName] = useState("");
@@ -110,7 +111,8 @@ function Form() {
 
       {native ? (
         <p className="mt-4 text-sm text-muted">
-          Signed up with Google? Choose Reset password with the same email to make a password for the app.
+          Sign in with the email and password of your My Weight Loss Journal account. No password yet, or forgotten it?
+          Enter your email above and choose Reset password.
         </p>
       ) : (
         <button className="btn-quiet mt-3 w-full" disabled={busy} onClick={() => void run(auth.signInGoogle)}>
@@ -140,10 +142,10 @@ function Form() {
   );
 }
 
-export default function LoginForm() {
+export default function LoginForm({ inApp = false }: { inApp?: boolean }) {
   return (
     <AuthProvider>
-      <Form />
+      <Form inApp={inApp} />
     </AuthProvider>
   );
 }

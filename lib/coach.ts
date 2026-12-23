@@ -1,4 +1,5 @@
-import { ACTIVITY_LABEL, bmi, proteinTarget } from "./calc";
+import { bmi, proteinTarget } from "./calc";
+import { allowedPace, isBreastfeeding, isPregnant } from "./maternity";
 import { addDays } from "./dates";
 import { levelOf } from "./exercise-plan";
 import { fastingSummary } from "./fasting";
@@ -47,12 +48,26 @@ export function coachContext(input: {
     `Weight: started at ${kg(profile.startWeightKg)}, now ${kg(currentKg)} (BMI ${Math.round(bmi(currentKg, profile.heightCm) * 10) / 10}), goal ${kg(profile.goalWeightKg)}`,
   );
   lines.push(`Prefers weights shown in: ${profile.weightUnit === "st" ? "stones and pounds" : profile.weightUnit}`);
-  lines.push(
-    `Plan: ${target} kcal a day from food, aiming to lose about ${Math.round(profile.pacePerWeekKg * 100) / 100} kg a week` +
-      (profile.targetDate ? `, to reach the goal by ${profile.targetDate}` : ""),
-  );
+  if (isPregnant(profile)) {
+    lines.push(
+      `PREGNANT${profile.dueDate ? ` (due ${profile.dueDate})` : ""}. The app has switched weight loss off: plan is healthy eating at about ${target} kcal a day, with no weight-loss target, pace or goal date. Never advise losing weight, cutting calories or fasting. Point pregnancy questions to the NHS pregnancy pages and the person's midwife or GP.`,
+    );
+  } else if (isBreastfeeding(profile)) {
+    const pace = allowedPace(profile, profile.pacePerWeekKg, today);
+    lines.push(
+      `BREASTFEEDING${profile.babyBorn ? ` (baby born ${profile.babyBorn})` : ""}. Plan: ${target} kcal a day from food, which includes 330 kcal extra for breastfeeding and never goes below 1,800. ` +
+        (pace > 0
+          ? `Gentle weight loss of about ${pace} kg a week (the app allows at most 0.5 kg a week while breastfeeding).`
+          : "No weight loss is planned until 6 weeks after the birth (the 6 to 8 week check)."),
+    );
+  } else {
+    lines.push(
+      `Plan: ${target} kcal a day from food, plus calories from that day's steps, aiming to lose about ${Math.round(profile.pacePerWeekKg * 100) / 100} kg a week` +
+        (profile.targetDate ? `, to reach the goal by ${profile.targetDate}` : ""),
+    );
+  }
   lines.push(`Protein aim: about ${proteinTarget(currentKg)} g a day`);
-  lines.push(`Everyday activity: ${ACTIVITY_LABEL[profile.activity]}. Exercise plan: ${levelOf(profile.exerciseLevel).label} (${levelOf(profile.exerciseLevel).detail})`);
+  lines.push(`Physically active job: ${profile.activeJob ? "yes" : "no"}. Exercise plan: ${levelOf(profile.exerciseLevel).label} (${levelOf(profile.exerciseLevel).detail})`);
 
   const recentWeights = weights.slice(-8);
   if (recentWeights.length) {

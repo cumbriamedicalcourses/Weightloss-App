@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FACEBOOK_GROUP } from "@/lib/challenge";
+import { FACEBOOK_PAGE, YOUTUBE_CHANNEL } from "@/lib/social";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/logo";
 import { LearnTabs } from "@/components/app-tabs";
@@ -27,6 +28,8 @@ export default function LearnChrome({
           <p className="mt-3">
             <Link href="/learn" className="underline-offset-4 hover:underline">Learn</Link> ·{" "}
             <Link href="/videos" className="underline-offset-4 hover:underline">Videos</Link> ·{" "}
+            <a href={FACEBOOK_PAGE} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">Facebook</a> ·{" "}
+            <a href={YOUTUBE_CHANNEL} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">YouTube</a> ·{" "}
             <a href={FACEBOOK_GROUP} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">90-day challenge group</a> ·{" "}
             <Link href="/how-we-calculate" className="underline-offset-4 hover:underline">How we calculate</Link> ·{" "}
             <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link> ·{" "}

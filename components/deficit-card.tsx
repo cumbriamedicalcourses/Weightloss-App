@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { BASELINE_STEPS, dayDeficit, weekDeficit } from "@/lib/deficit";
+import { dayDeficit, weekDeficit } from "@/lib/deficit";
 import type { Entry, Profile } from "@/lib/types";
 
 const kcal = (n: number) => `${n < 0 ? "−" : ""}${Math.abs(n).toLocaleString()} kcal`;
 
 /**
  * For information only: the day's calorie deficit from food, exercise and
- * steps together. The food target does not change because of it.
+ * steps together. Step and exercise calories are also added to the day's
+ * food target on the Today page, so eating to that target keeps the planned gap.
  */
 export default function DeficitCard({
   profile,
@@ -23,17 +24,18 @@ export default function DeficitCard({
   weightKg: number;
   isToday: boolean;
 }) {
+  // There is no calorie gap to track in pregnancy.
+  if (profile.maternity === "pregnant") return null;
   const day = dayDeficit(profile, entries, date, weightKg);
   if (!day.logged) return null;
   const week = weekDeficit(profile, entries, date, weightKg);
-  const baseline = BASELINE_STEPS[profile.activity];
   const steps = profile.steps?.[date];
 
   return (
     <section className="card mt-6 p-5" aria-label="Calorie deficit">
       <h2 className="font-semibold text-ink">{isToday ? "Today's deficit" : "Deficit for this day"}</h2>
       <p className="mt-1 text-sm text-muted">
-        Your body uses about {day.need.toLocaleString()} kcal on a usual day.{isToday ? " Today is not over yet, so this will change as you log." : ""}
+        Your body uses about {day.need.toLocaleString()} kcal on a day of mostly sitting, before steps and exercise.{isToday ? " Today is not over yet, so this will change as you log." : ""}
       </p>
       <dl className="mt-3 space-y-2">
         <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2">
@@ -56,8 +58,8 @@ export default function DeficitCard({
             <span className="block text-xs text-muted">
               {steps
                 ? day.stepsCounted
-                  ? `${day.stepsCounted.toLocaleString()} steps above your usual ${baseline.toLocaleString()}, not counting logged walks or runs`
-                  : `No steps above your usual ${baseline.toLocaleString()}`
+                  ? `${day.stepsCounted.toLocaleString()} steps, not counting logged walks or runs`
+                  : "No steps outside logged walks or runs"
                 : "No steps entered for this day"}
             </span>
           </dt>
@@ -75,7 +77,8 @@ export default function DeficitCard({
         </p>
       ) : null}
       <p className="mt-3 text-xs text-muted">
-        Exercise and step calories are estimates. Don&rsquo;t eat them back: your food target stays the same.{" "}
+        Exercise and step calories are estimates. Both are added to your food target for the day, so if you eat to
+        that target your deficit stays at the planned amount.{" "}
         <Link href="/how-we-calculate#deficit" className="font-semibold text-leaf underline-offset-4 hover:underline">
           How this is worked out
         </Link>

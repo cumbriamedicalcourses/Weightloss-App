@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ARTICLES, getArticle } from "@/lib/articles";
 import LearnChrome from "../chrome";
 import ArticleVideo from "@/components/article-video";
+import ArticleBody from "@/components/article-body";
 
 const AMAZON_URL = process.env.NEXT_PUBLIC_AMAZON_URL;
 // Videos are only embedded from our video host.
@@ -46,41 +47,21 @@ export default async function ArticlePage({ params }: PageProps<"/learn/[slug]">
           <ArticleVideo src={article.video} title={article.title} poster={`/videos/${article.slug}.jpg`} />
         ) : null}
 
-        <div className="mt-6 max-w-2xl text-lg leading-relaxed text-ink">
-          {article.body.map((b, i) =>
-            b.h ? (
-              <h2 key={i} className="mt-8 font-display text-2xl text-ink">{b.h}</h2>
-            ) : b.list ? (
-              <ul key={i} className="mt-4 list-disc space-y-2 pl-6 marker:text-leaf">
-                {b.list.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
-            ) : (
-              <p key={i} className="mt-4">{b.p}</p>
-            ),
-          )}
-        </div>
-
-        {article.sources?.length ? (
-          <section className="mt-10 max-w-2xl border-t border-line pt-6">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-clay">Sources</h2>
-            <ol className="mt-3 list-decimal space-y-2 pl-6 text-sm text-muted marker:text-muted">
-              {article.sources.map((s) => (
-                <li key={s.text}>
-                  {s.text}{" "}
-                  {s.href ? (
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" className="break-all text-leaf underline-offset-2 hover:underline">
-                      {s.href.replace(/^https:\/\//, "")}
-                    </a>
-                  ) : null}
-                </li>
-              ))}
-            </ol>
-          </section>
-        ) : null}
+        <ArticleBody article={article} />
       </article>
 
+      {article.topic === "Pregnancy and new baby" ? (
+        <section className="card mt-10 p-6">
+          <h2 className="font-display text-2xl text-ink">Pregnancy and breastfeeding meal plans</h2>
+          <p className="mt-2 text-muted">
+            Seven days of healthy Western and Indian meals, with vegetarian versions and a shopping list. They follow NHS
+            advice on foods to avoid, and are for healthy eating, not weight loss.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/journal/plans" className="btn">See the meal plans</Link>
+          </div>
+        </section>
+      ) : (
       <section className="card mt-10 p-6">
         <h2 className="font-display text-2xl text-ink">Put it into practice</h2>
         <p className="mt-2 text-muted">
@@ -93,6 +74,7 @@ export default async function ArticlePage({ params }: PageProps<"/learn/[slug]">
           ) : null}
         </div>
       </section>
+      )}
 
       <section className="mt-10">
         <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-clay">Read next</h2>

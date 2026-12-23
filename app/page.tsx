@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FACEBOOK_GROUP } from "@/lib/challenge";
+import { FACEBOOK_PAGE, ORGANIZATION_JSON_LD, YOUTUBE_CHANNEL } from "@/lib/social";
 import { Icon, type IconName } from "@/components/icons";
 import { GUARANTEE_DAYS, LAUNCH_OFFER_LINE, TRIAL_DAYS, plansFor } from "@/lib/membership-shared";
 import { launchOfferLive } from "@/lib/membership";
@@ -28,6 +29,7 @@ const features: { icon: IconName; title: string; body: string }[] = [
   { icon: "camera", title: "Photo estimates", body: "Snap your plate and check the suggested calories." },
   { icon: "barcode", title: "Barcode scanner", body: "Scan packets and cans for exact label figures." },
   { icon: "plans", title: "12 meal plans", body: "With swaps and a ready-made shopping list." },
+  { icon: "plans", title: "Pregnancy and breastfeeding plans", body: "Healthy Western and Indian meals that follow NHS advice." },
   { icon: "exercise", title: "Exercise programme", body: "A weekly plan for under 50s and over 50s." },
   { icon: "coach", title: "Personal coach", body: "Questions answered using your own journal." },
   { icon: "video", title: "Video library", body: "20 narrated lessons for members, plus free guides and quick tips." },
@@ -124,6 +126,7 @@ export default function Home() {
   const launch = launchOfferLive();
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD).replace(/</g, "\\u003c") }} />
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5">
         <Link href="/"><Logo /></Link>
         <nav className="flex items-center gap-5" aria-label="Site">
@@ -286,6 +289,8 @@ export default function Home() {
           <p className="mt-3">
             <Link href="/learn" className="underline-offset-4 hover:underline">Learn</Link> ·{" "}
             <Link href="/videos" className="underline-offset-4 hover:underline">Videos</Link> ·{" "}
+            <a href={FACEBOOK_PAGE} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">Facebook</a> ·{" "}
+            <a href={YOUTUBE_CHANNEL} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">YouTube</a> ·{" "}
             <a href={FACEBOOK_GROUP} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">90-day challenge group</a> ·{" "}
             <Link href="/how-we-calculate" className="underline-offset-4 hover:underline">How we calculate</Link> ·{" "}
             <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link> ·{" "}

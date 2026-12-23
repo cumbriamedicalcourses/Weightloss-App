@@ -1,5 +1,6 @@
 "use client";
 
+import SourcesLink from "@/components/sources-link";
 import Link from "next/link";
 import MeasurementsCard from "@/components/measurements-card";
 import { FastingProgress } from "@/components/fasting-card";
@@ -9,6 +10,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { WeightInput } from "@/components/weight-input";
 import { UNIT_NAME, bmi, formatWeight, proteinTarget, toDisplayWeight, weightParts } from "@/lib/calc";
 import { weeklyCheckIn } from "@/lib/checkin";
+import { dayBonus } from "@/lib/deficit";
 import { WATER_GOAL, WEEKLY_UNIT_GUIDE } from "@/lib/drinks";
 import { addDays, dayKey, parseDay, shortDay } from "@/lib/dates";
 import { useJournal } from "@/lib/journal";
@@ -97,10 +99,11 @@ export default function ProgressPage() {
         weights,
         today,
         target,
+        bonusKcalFor: (d) => (profile ? dayBonus(profile, week, d, currentKg).kcal : 0),
         proteinGoal: proteinTarget(currentKg),
         formatWeight: (kg) => formatWeight(kg, unit),
       }),
-    [week, weights, today, target, currentKg, unit],
+    [week, weights, today, target, currentKg, unit, profile],
   );
 
   if (!profile) return null;
@@ -247,6 +250,7 @@ export default function ProgressPage() {
         ) : null}
         <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-muted">One thing for this week</h3>
         <p className="mt-2 rounded-xl bg-leaf-soft px-3.5 py-3 text-ink">{checkIn.suggestion}</p>
+        <SourcesLink anchor="checkin">How your week is summed up, with sources</SourcesLink>
       </section>
 
       <section className="card mt-4 p-5">
@@ -269,6 +273,7 @@ export default function ProgressPage() {
         <p className="mt-3 text-sm text-muted">
           BMI {bmi(currentKg, profile.heightCm).toFixed(1)}. Weigh in at the same time of day for a fair comparison.
         </p>
+        <SourcesLink anchor="bmi" className="mt-1">What BMI means, with sources</SourcesLink>
       </section>
 
       <StepsWeek />
