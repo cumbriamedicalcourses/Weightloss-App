@@ -28,6 +28,7 @@ const features: { icon: IconName; title: string; body: string }[] = [
   { icon: "camera", title: "Photo estimates", body: "Snap your plate and check the suggested calories." },
   { icon: "barcode", title: "Barcode scanner", body: "Scan packets and cans for exact label figures." },
   { icon: "plans", title: "12 meal plans", body: "With swaps and a ready-made shopping list." },
+  { icon: "plans", title: "Pregnancy and breastfeeding plans", body: "Healthy Western and Indian meals that follow NHS advice." },
   { icon: "exercise", title: "Exercise programme", body: "A weekly plan for under 50s and over 50s." },
   { icon: "coach", title: "Personal coach", body: "Questions answered using your own journal." },
   { icon: "video", title: "Video library", body: "20 narrated lessons for members, plus free guides and quick tips." },
