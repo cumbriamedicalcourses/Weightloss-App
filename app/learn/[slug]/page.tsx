@@ -50,6 +50,18 @@ export default async function ArticlePage({ params }: PageProps<"/learn/[slug]">
         <ArticleBody article={article} />
       </article>
 
+      {article.topic === "Pregnancy and new baby" ? (
+        <section className="card mt-10 p-6">
+          <h2 className="font-display text-2xl text-ink">Pregnancy and breastfeeding meal plans</h2>
+          <p className="mt-2 text-muted">
+            Seven days of healthy Western and Indian meals, with vegetarian versions and a shopping list. They follow NHS
+            advice on foods to avoid, and are for healthy eating, not weight loss.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/journal/plans" className="btn">See the meal plans</Link>
+          </div>
+        </section>
+      ) : (
       <section className="card mt-10 p-6">
         <h2 className="font-display text-2xl text-ink">Put it into practice</h2>
         <p className="mt-2 text-muted">
@@ -62,6 +74,7 @@ export default async function ArticlePage({ params }: PageProps<"/learn/[slug]">
           ) : null}
         </div>
       </section>
+      )}
 
       <section className="mt-10">
         <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-clay">Read next</h2>

@@ -9,6 +9,7 @@ import { StepsToday } from "@/components/steps-card";
 import { ChallengeToday } from "@/components/challenge-card";
 import { AppTourBox } from "@/components/app-tour";
 import DeficitCard from "@/components/deficit-card";
+import MealPlanCard from "@/components/meal-plan-card";
 import { dayBonus } from "@/lib/deficit";
 import { useEffect, useState } from "react";
 import AddExercise from "@/components/add-exercise";
@@ -329,6 +330,8 @@ export default function TodayPage() {
         )}
       </section>
 
+      {profile.maternity ? <MealPlanCard date={date} /> : null}
+
       <section className="card mt-4 p-5" aria-label="Calories for the day">
         <div
           className="flex items-center gap-5"
@@ -518,6 +521,7 @@ export default function TodayPage() {
 
       <StepsToday key={date} date={date} />
       <FastingToday key={`fast-${date}`} date={date} />
+      {profile.maternity ? null : <MealPlanCard date={date} />}
 
       {entries && !list.length ? (
         <p className="mt-10 text-center text-muted">
