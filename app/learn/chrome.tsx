@@ -32,6 +32,7 @@ export default function LearnChrome({
             <a href={YOUTUBE_CHANNEL} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">YouTube</a> ·{" "}
             <a href={FACEBOOK_GROUP} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">90-day challenge group</a> ·{" "}
             <Link href="/how-we-calculate" className="underline-offset-4 hover:underline">How we calculate</Link> ·{" "}
+            <Link href="/compare" className="underline-offset-4 hover:underline">Compare apps</Link> ·{" "}
             <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy</Link> ·{" "}
             <Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>
           </p>
