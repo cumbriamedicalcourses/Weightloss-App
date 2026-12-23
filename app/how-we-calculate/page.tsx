@@ -125,7 +125,7 @@ export default function HowWeCalculatePage() {
             figures, you check each one against the pack, and the food is saved to your own foods. The photo is not kept.
           </li>
           <li>
-            <strong>Drinks list and meal plans.</strong> These are worked out from the same UK food tables, published by
+            <strong>Drinks list, meal plans and the eating out guide.</strong> These are worked out from the same UK food tables, published by
             Public Health England.<Cite ids={["cofid"]} /> For drinks, beer, cider and wine are taken as 100 g per 100 ml and spirits as
             95 g per 100 ml. Alcohol units are the volume in millilitres times the strength, divided by 1,000.
             <Cite ids={["units"]} />
@@ -140,7 +140,9 @@ export default function HowWeCalculatePage() {
           </li>
         </ul>
         <p className="mt-3">
-          The meal plan working, with the UK food table code for every ingredient, is published with the app&rsquo;s
+          The eating out guide uses the UK tables&rsquo; takeaway and restaurant samples wherever they exist, and shows the
+          portion weight for every dish, because takeaway portions vary. The meal plan and eating out working, with the UK
+          food table code for every ingredient and dish, is published with the app&rsquo;s
           source code so it can be checked line by line.
         </p>
 

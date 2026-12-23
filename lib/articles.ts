@@ -187,6 +187,7 @@ export const ARTICLES: Article[] = [
       ] },
       { h: "Writing it down" },
       { p: "Restaurant meals are hard to count exactly, and that is fine. Take a photo and let the journal estimate it, or search for the closest match and choose a generous portion. A rough entry is far more useful than a blank day." },
+      { p: "Members can also use the eating out and takeaway guide in the journal, under Plans. It gives calories from the UK food tables for popular curry house, Chinese, fish and chip shop, pub and kebab shop dishes, with lighter swaps and one-tap logging." },
       { h: "Afterwards" },
       { p: "One large meal does not undo a week of effort. Go back to your usual routine at the next meal. Do not skip meals the following day to make up for it, because that tends to lead to overeating later." },
     ],
