@@ -93,7 +93,7 @@ export default function HowWeCalculatePage() {
           <li><a href="#bmi" className="text-leaf hover:underline">BMI</a></li>
           <li><a href="#waist" className="text-leaf hover:underline">Waist-to-height ratio</a></li>
           <li><a href="#exercise" className="text-leaf hover:underline">Exercise</a></li>
-          <li><a href="#steps" className="text-leaf hover:underline">Steps and your food target</a></li>
+          <li><a href="#steps" className="text-leaf hover:underline">Steps, exercise and your food target</a></li>
           <li><a href="#step-goal" className="text-leaf hover:underline">Your daily step goal</a></li>
           <li><a href="#deficit" className="text-leaf hover:underline">Your daily deficit</a></li>
           <li><a href="#water" className="text-leaf hover:underline">Water and alcohol</a></li>
@@ -152,7 +152,10 @@ export default function HowWeCalculatePage() {
         </p>
 
         <H2 id="target">Your daily calorie target</H2>
-        <p className="mt-3">Your target is worked out in three steps from your profile.</p>
+        <p className="mt-3">
+          Your base target is worked out in three steps from your profile. The steps and exercise you record are then added
+          to each day&rsquo;s target, as explained under <a href="#steps" className="text-leaf hover:underline">steps and exercise</a>.
+        </p>
         <ol className="mt-3 list-decimal space-y-2 pl-6 marker:text-leaf">
           <li>
             <strong>Energy at rest</strong> (basal metabolic rate) uses the Mifflin-St Jeor equation, which a systematic
@@ -165,10 +168,12 @@ export default function HowWeCalculatePage() {
             </span>
           </li>
           <li>
-            <strong>Energy in a normal day</strong> is that figure times an activity factor for the level you choose: 1.2 for
-            mostly sitting, 1.375 for lightly active, 1.55 for moderately active and 1.725 for very active. This follows the
-            physical activity level approach of the FAO, WHO and UNU.<Cite ids={["fao"]} /> Our factors are at the cautious
-            end, so they tend to give a slightly lower target rather than a higher one.
+            <strong>Energy in a day of mostly sitting</strong> is that figure times 1.2. This allows for digestion, sitting,
+            standing and light housework, but almost no walking, and follows the physical activity level approach of the FAO,
+            WHO and UNU.<Cite ids={["fao"]} /> If you tell us your job is physically active (lifting, carrying or manual work,
+            which steps do not capture), we use 1.375, the standard &ldquo;lightly active&rdquo; factor. We no longer ask you
+            to pick an activity level: people often choose one that is too high, and it counted everyday walking twice once
+            steps were added. Your activity is now counted from what you record.
           </li>
           <li>
             <strong>The daily gap</strong> for your chosen pace is worked out from 7,700 kcal for each kilogram of body fat.
@@ -240,7 +245,7 @@ export default function HowWeCalculatePage() {
           advises it alongside BMI for adults with a BMI under 35.
         </p>
 
-        <H2 id="exercise">Exercise</H2>
+        <H2 id="exercise">Exercise calories</H2>
         <p className="mt-3">
           Exercise calories use a different source from food. Each activity has a MET value (metabolic equivalent) from the
           Compendium of Physical Activities, the standard research list of the energy cost of activities.
@@ -251,15 +256,20 @@ export default function HowWeCalculatePage() {
           {walk} &times; 80 &times; 0.5 = {Math.round(walk * 80 * 0.5)} kcal.
         </p>
         <p className="mt-3">
-          MET figures include the energy your body would use at rest anyway, so they slightly overstate the extra calories an
-          activity burns. That is one reason the journal never adds logged exercise calories back to your food allowance:
-          exercise is a bonus on top of your plan. Steps are the exception, explained below. The daily deficit below counts only the extra burn. The exercise plans follow the UK Chief Medical Officers&rsquo; advice of 150 minutes
-          of moderate activity a week plus strength work on two days.<Cite ids={["cmo"]} />
+          MET figures include the energy your body would use at rest anyway, so they overstate the extra calories an activity
+          burns. When logged exercise is added to your food target, we take away 1 MET, the energy your body uses at rest,
+          so only the extra burn is added. A 30 minute brisk walk for someone weighing 80 kg adds ({walk} &minus; 1) &times;
+          80 &times; 0.5 = {Math.round((walk - 1) * 80 * 0.5)} kcal. The exercise plans follow the UK Chief Medical
+          Officers&rsquo; advice of 150 minutes of moderate activity a week plus strength work on two days.<Cite ids={["cmo"]} />
         </p>
 
-        <H2 id="steps">Steps and your food target</H2>
+        <H2 id="steps">Steps, exercise and your food target</H2>
         <p className="mt-3">
-          Steps from your phone or typed in by you are added to that day&rsquo;s food target. We use the standard figure, the
+          Because your base target allows for a day of mostly sitting, the activity you record is added to that day&rsquo;s
+          food target: your steps, and the extra burn of any exercise you log (see above).
+        </p>
+        <p className="mt-3">
+          Steps from your phone or typed in by you use the standard figure, the
           same way step counters work. Walking at about 100 steps a minute is moderate activity of about 3 METs,
           <Cite ids={["tudor-cadence"]} /> and calories = MET &times; weight (kg) &times; hours, so:
         </p>
@@ -269,20 +279,20 @@ export default function HowWeCalculatePage() {
           {Math.round((7000 / 100) * 3 * 80 / 60)} kcal.
         </p>
         <p className="mt-3">
-          Every step is added, whatever activity level you chose, so the figure matches your step counter. Your activity
-          level already allows for some everyday walking, so for &ldquo;Lightly active&rdquo; and above this counts some of
-          that walking twice and makes the target a little generous. &ldquo;Mostly sitting&rdquo; (1.2 &times; your resting
-          rate) allows for almost no walking. If you count your steps, &ldquo;Mostly sitting&rdquo; is the most accurate
-          choice unless your job keeps you on your feet.
+          Each walk or run is counted once. Steps taken during a walk or run you have logged (about 100 steps a minute
+          walking and 160 running) are taken off your step count, because that exercise is already added. The safety limits
+          above do not change: steps and exercise only ever add to a target that already respects the calorie floors, the
+          1 kg a week limit and the BMI 18.5 limit.
+        </p>
+        <p className="mt-3 rounded-xl bg-leaf-soft px-4 py-3 text-sm">
+          Example: a woman of 45, 165 cm and 80 kg, losing 0.5 kg a week, has a base target of 1,200 kcal (the safety
+          minimum). With 7,000 steps her target that day is about {1200 + Math.round((7000 / 100) * 3 * 80 / 60 / 10) * 10}{" "}
+          kcal. A 30 minute brisk walk logged on top adds about {Math.round((walk - 1) * 80 * 0.5 / 10) * 10} kcal more, and
+          its 3,000 or so steps are not counted again.
         </p>
         <p className="mt-3">
-          Logged exercise is still never added to your food target. That means steps taken during a walk or run you have
-          logged are counted once, through your steps, and not twice. The safety limits above do not change: steps only
-          ever add to a target that already respects the calorie floors, the 1 kg a week limit and the BMI 18.5 limit.
-        </p>
-        <p className="mt-3">
-          Like all exercise figures, step calories are estimates, and the MET figure includes the energy your body would use
-          at rest anyway, so it is a little generous. Treat them as food you may eat if you are hungry, not as a reason to
+          Like all exercise figures, step and exercise calories are estimates. The step figure includes the energy your body
+          would use at rest anyway, so it is a little generous. Treat them as food you may eat if you are hungry, not as a reason to
           overeat. Leaving some uneaten helps you lose weight a little faster.
         </p>
 
@@ -297,17 +307,17 @@ export default function HowWeCalculatePage() {
 
         <H2 id="deficit">Your daily deficit: food, exercise and steps</H2>
         <p className="mt-3">
-          Near the bottom of the Today page, the journal adds up your calorie deficit for the day, for information only.
+          Near the bottom of the Today page, the journal adds up your calorie deficit for the day, for information only. If
+          you eat exactly your target for the day, including what your steps and exercise added, the total is your planned
+          daily gap.
         </p>
         <ul className="mt-3 list-disc space-y-2 pl-6 marker:text-leaf">
           <li>
-            <strong>From food:</strong> the energy you use on a usual day (from your target calculation above, before the
-            planned gap) minus what you have eaten.
+            <strong>From food:</strong> the energy you use on a day of mostly sitting (from your target calculation above,
+            before the planned gap) minus what you have eaten.
           </li>
           <li>
-            <strong>From exercise:</strong> only the extra burn. We take away 1 MET, the energy your body uses at rest, so
-            the time you spent exercising is not counted twice. A 30 minute brisk walk for someone weighing 80 kg adds (
-            {walk} &minus; 1) &times; 80 &times; 0.5 = {Math.round((walk - 1) * 80 * 0.5)} kcal.
+            <strong>From exercise:</strong> only the extra burn above rest, the same figure added to your food target.
           </li>
           <li>
             <strong>From steps:</strong> the same step calories as in your food target above (3 METs at about 100

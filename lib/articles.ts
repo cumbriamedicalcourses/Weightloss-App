@@ -581,7 +581,7 @@ export const ARTICLES: Article[] = [
         "Some muscle ache a day or two afterwards is normal. Sharp pain is not, so stop if you feel it.",
       ] },
       { h: "Your exercise plan" },
-      { p: "Your plan page in the journal has an exercise programme for your age, with strength sessions built in. Exercise in the journal is always extra: it never changes your food target." },
+      { p: "Your plan page in the journal has an exercise programme for your age, with strength sessions built in. Exercise you log is added to that day's food target, counting only the extra burn above what your body uses at rest." },
       { h: "Before you start" },
       { p: "If you have a heart condition, high blood pressure that is not controlled, joint problems or a recent injury or operation, speak to your GP or physiotherapist before starting. Start gently and build up." },
     ],

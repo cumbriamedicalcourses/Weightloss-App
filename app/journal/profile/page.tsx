@@ -9,7 +9,6 @@ import { useAuth } from "@/lib/auth";
 import { useNativeApp } from "@/lib/native";
 import { WeightInput } from "@/components/weight-input";
 import {
-  ACTIVITY_LABEL,
   HEALTHY_BMI,
   MAX_PACE_KG,
   UNIT_NAME,
@@ -28,7 +27,7 @@ import { LEVELS } from "@/lib/exercise-plan";
 import { useJournal } from "@/lib/journal";
 import { store } from "@/lib/store";
 import { BREASTFEEDING_FLOOR, BREASTFEEDING_MAX_PACE, BREASTFEEDING_WAIT_DAYS } from "@/lib/maternity";
-import type { ActivityLevel, ExerciseLevel, Maternity, Profile, Sex, WeightUnit } from "@/lib/types";
+import type { ExerciseLevel, Maternity, Profile, Sex, WeightUnit } from "@/lib/types";
 
 const PACES = [
   { kg: 0.25, label: "Gentle", detail: "about ¼ kg (½ lb) a week" },
@@ -51,7 +50,7 @@ export default function ProfilePage() {
   const [height, setHeight] = useState(profile ? String(profile.heightCm) : "");
   const [weightKg, setWeightKg] = useState<number | null>(profile ? currentKg : null);
   const [goalKg, setGoalKg] = useState<number | null>(profile ? profile.goalWeightKg : null);
-  const [activity, setActivity] = useState<ActivityLevel>(profile?.activity ?? "light");
+  const [activeJob, setActiveJob] = useState(profile?.activeJob ?? false);
   const [pace, setPace] = useState(profile?.pacePerWeekKg ?? 0.5);
   const [exercise, setExercise] = useState<ExerciseLevel>(profile?.exerciseLevel ?? "none");
   const [reminders, setReminders] = useState(() => remindersOf(profile));
@@ -91,7 +90,9 @@ export default function ProfilePage() {
       heightCm: h,
       startWeightKg: profile?.startWeightKg ?? w,
       goalWeightKg: g,
-      activity,
+      activeJob,
+      // Saving the profile also answers the note about the new way targets are worked out.
+      targetNoticeSeen: true,
       pacePerWeekKg: plannedPace,
       targetDate: usesDate && targetDate ? targetDate : null,
       exerciseLevel: exercise,
@@ -343,19 +344,26 @@ export default function ProfilePage() {
           </div>
         ) : null}
 
-        <div>
-          <label className="label" htmlFor="p-activity">A typical day, before exercise</label>
-          <select id="p-activity" className="field" value={activity} onChange={(e) => setActivity(e.target.value as ActivityLevel)}>
-            {(Object.keys(ACTIVITY_LABEL) as ActivityLevel[]).map((a) => (
-              <option key={a} value={a}>{ACTIVITY_LABEL[a]}</option>
+        <fieldset id="p-job">
+          <legend className="label">Is your job physically active?</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { v: false, label: "No" },
+              { v: true, label: "Yes" },
+            ].map((o) => (
+              <label key={o.label} className={`card flex cursor-pointer items-center gap-3 px-4 py-3 ${activeJob === o.v ? "border-leaf ring-2 ring-leaf/25" : ""}`}>
+                <input type="radio" name="active-job" className="size-4 accent-leaf" checked={activeJob === o.v} onChange={() => setActiveJob(o.v)} />
+                <span className="font-semibold text-ink">{o.label}</span>
+              </label>
             ))}
-          </select>
+          </div>
           <p className="mt-1.5 text-sm text-muted">
-            Leave out workouts. You log those separately. Your steps are added to your food target each day, so if you
-            count them, &ldquo;Mostly sitting&rdquo; is the most accurate choice unless your job keeps you on your feet.{" "}
-            <Link href="/how-we-calculate#steps" className="font-semibold text-leaf underline-offset-4 hover:underline">How steps count</Link>
+            Say yes if your work means lifting, carrying or being on your feet most of the day, such as building, care,
+            cleaning or warehouse work. Your target starts from a day of mostly sitting, and the steps and exercise you
+            record are added to each day&rsquo;s target, so there is no need to count those here.{" "}
+            <Link href="/how-we-calculate#target" className="font-semibold text-leaf underline-offset-4 hover:underline">How your target is worked out</Link>
           </p>
-        </div>
+        </fieldset>
 
         {pregnant ? null : (
         <fieldset>
@@ -415,8 +423,8 @@ export default function ProfilePage() {
             ))}
           </div>
           <p className="mt-1.5 text-sm text-muted">
-            Exercise is a bonus on top of your food target. It does not change how much you eat, and exercise you log
-            is not added back to your food allowance.
+            Your planned calorie gap comes from food. Exercise you log is added to that day&rsquo;s food target, counting
+            only the extra burn above what your body uses at rest.
           </p>
         </fieldset>
 

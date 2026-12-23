@@ -9,7 +9,7 @@ import { StepsToday } from "@/components/steps-card";
 import { ChallengeToday } from "@/components/challenge-card";
 import { AppTourBox } from "@/components/app-tour";
 import DeficitCard from "@/components/deficit-card";
-import { stepBonus } from "@/lib/deficit";
+import { dayBonus } from "@/lib/deficit";
 import { useEffect, useState } from "react";
 import AddExercise from "@/components/add-exercise";
 import AddDrink from "@/components/add-drink";
@@ -151,10 +151,10 @@ export default function TodayPage() {
   const exercise = list.filter((e) => e.kind === "exercise");
   const eaten = food.reduce((s, e) => s + e.calories, 0);
   const burned = exercise.reduce((s, e) => s + e.calories, 0);
-  // Exercise is part of the plan, so it is not added back to the food allowance.
-  // Steps are: the standard step calories above the steps the activity level
-  // already allows for are added to the day's food target.
-  const bonus = stepBonus(profile, date, currentKg);
+  // The base target allows for a day of mostly sitting. Steps and the extra
+  // burn of logged exercise are added to the day's food target, with steps
+  // from logged walks and runs counted once.
+  const bonus = dayBonus(profile, list, date, currentKg);
   const allowance = target + bonus.kcal;
   const left = allowance - eaten;
   const over = left < 0;
@@ -253,6 +253,34 @@ export default function TodayPage() {
         </section>
       ) : null}
 
+      {profile.activity && !profile.targetNoticeSeen ? (
+        <section className="mt-4 rounded-2xl border border-leaf/40 bg-leaf-soft px-5 py-4" aria-label="A change to your target">
+          <p className="font-semibold text-ink">We have changed how your calorie target is worked out</p>
+          <p className="mt-1 text-sm text-ink">
+            Your target now starts from a day of mostly sitting, and the steps and exercise you record are added to what
+            you can eat that day. Before, it used the activity level you chose
+            {profile.activity !== "sedentary" ? ", so your starting target may now be lower" : ""}. This counts your
+            activity from what you actually do, and stops everyday walking being counted twice.
+          </p>
+          <p className="mt-2 text-sm text-ink">
+            Record your steps and exercise each day to get the extra. If your job is physically active, such as building,
+            care or warehouse work, say so in your profile.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <Link href="/journal/profile#p-job" className="btn" onClick={() => void store.saveProfile(user.uid, { ...profile, targetNoticeSeen: true })}>
+              Check my profile
+            </Link>
+            <button
+              type="button"
+              className="min-h-11 text-sm font-semibold text-muted hover:text-ink"
+              onClick={() => void store.saveProfile(user.uid, { ...profile, targetNoticeSeen: true })}
+            >
+              Got it
+            </button>
+          </div>
+        </section>
+      ) : null}
+
       <section className="mt-4 rounded-2xl bg-leaf px-5 py-4 text-white" aria-label="Your target">
         <div className="flex items-baseline justify-between gap-3">
           <p className="text-sm text-white/80">Your target</p>
@@ -295,7 +323,7 @@ export default function TodayPage() {
               {formatWeight(plan.toGoKg, unit)} to go
               {plan.paceKg > 0 ? ` · about ${formatWeight(plan.paceKg, unit)} a week` : ""}
               {plan.deficit > 0 ? ` · ${plan.deficit.toLocaleString()} kcal a day below what you burn` : ""}
-              {plan.fromActivity > 0 ? ", plus your exercise as a bonus" : ""}
+              {plan.deficit > 0 ? ". Steps and exercise add to what you can eat" : ""}
             </p>
           </>
         )}
@@ -317,19 +345,21 @@ export default function TodayPage() {
               <dt className="text-sm text-muted">Target</dt>
               <dd className="text-lg tabular-nums text-ink">{target.toLocaleString()}</dd>
             </div>
-            {bonus.kcal > 0 ? (
+            {bonus.stepKcal > 0 ? (
               <div className="flex items-baseline justify-between gap-2 border-b border-line pb-2">
                 <dt className="text-sm text-muted">From steps</dt>
-                <dd className="text-lg tabular-nums text-leaf">+{bonus.kcal.toLocaleString()}</dd>
+                <dd className="text-lg tabular-nums text-leaf">+{bonus.stepKcal.toLocaleString()}</dd>
               </div>
             ) : null}
-            <div className="flex items-baseline justify-between gap-2 border-b border-line pb-2">
+            {bonus.exerciseKcal > 0 ? (
+              <div className="flex items-baseline justify-between gap-2 border-b border-line pb-2">
+                <dt className="text-sm text-muted">From exercise</dt>
+                <dd className="text-lg tabular-nums text-leaf">+{bonus.exerciseKcal.toLocaleString()}</dd>
+              </div>
+            ) : null}
+            <div className="flex items-baseline justify-between gap-2">
               <dt className="text-sm text-muted">Eaten</dt>
               <dd className="text-lg tabular-nums text-ink">{eaten.toLocaleString()}</dd>
-            </div>
-            <div className="flex items-baseline justify-between gap-2">
-              <dt className="text-sm text-muted">Exercise</dt>
-              <dd className="text-lg tabular-nums text-leaf">{burned.toLocaleString()}</dd>
             </div>
           </dl>
         </div>
@@ -339,33 +369,35 @@ export default function TodayPage() {
             Within your target. Well done.
           </p>
         ) : null}
-        {bonus.steps > 0 ? (
+        {bonus.kcal > 0 || bonus.steps > 0 ? (
           <div className="mt-4 rounded-xl bg-leaf-soft px-4 py-3 text-sm text-ink">
             {bonus.kcal > 0 ? (
               <p className="font-semibold tabular-nums">
-                Target {target.toLocaleString()} + {bonus.kcal.toLocaleString()} from steps = {allowance.toLocaleString()} kcal
+                Target {target.toLocaleString()}
+                {bonus.stepKcal > 0 ? ` + ${bonus.stepKcal.toLocaleString()} from steps` : ""}
+                {bonus.exerciseKcal > 0 ? ` + ${bonus.exerciseKcal.toLocaleString()} from exercise` : ""} ={" "}
+                {allowance.toLocaleString()} kcal
               </p>
             ) : null}
             <p className={bonus.kcal > 0 ? "mt-1" : ""}>
-              Your {bonus.steps.toLocaleString()} steps burn about {bonus.allKcal.toLocaleString()} kcal.
-              {bonus.baseline > 0
-                ? bonus.kcal > 0
-                  ? ` Your activity level already allows for ${bonus.baseline.toLocaleString()} everyday steps, so the ${bonus.counted.toLocaleString()} above that are added.`
-                  : ` Your activity level already allows for ${bonus.baseline.toLocaleString()} everyday steps, so steps above that will be added to your target.`
+              {bonus.steps > 0 ? `Your ${bonus.steps.toLocaleString()} steps burn about ${bonus.allStepKcal.toLocaleString()} kcal.` : ""}
+              {bonus.steps > 0 && bonus.stepsCounted < bonus.steps
+                ? ` Steps during the walks and runs you logged are counted once, with your exercise.`
                 : ""}
+              {burned > 0 ? ` Your exercise burns about ${burned.toLocaleString()} kcal, of which ${bonus.exerciseKcal.toLocaleString()} is extra to what your body uses anyway, so that is what is added.` : ""}
             </p>
             <p className="mt-1 text-xs text-muted">
-              Step calories are an estimate. They are yours to eat if you are hungry, but don&rsquo;t treat them as a reason to
-              overeat: leaving some uneaten helps you lose weight a little faster.{" "}
+              These are estimates. The extra calories are yours to eat if you are hungry, but don&rsquo;t treat them as a
+              reason to overeat: leaving some uneaten helps you lose weight a little faster.{" "}
               <Link href="/how-we-calculate#steps" className="font-semibold text-leaf underline-offset-4 hover:underline">
                 How this is worked out
               </Link>
             </p>
           </div>
-        ) : null}
-        {burned ? (
+        ) : isToday && food.length ? (
           <p className="mt-3 text-xs text-muted">
-            Logged exercise counts towards your plan and is not added to your food allowance.
+            Your target allows for a day of mostly sitting. Record your steps and exercise and they are added to what you
+            can eat today.
           </p>
         ) : null}
         <SourcesLink anchor="target">How your target is worked out, with sources</SourcesLink>
