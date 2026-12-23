@@ -27,7 +27,8 @@ import { addDays, dayKey, parseDay } from "@/lib/dates";
 import { LEVELS } from "@/lib/exercise-plan";
 import { useJournal } from "@/lib/journal";
 import { store } from "@/lib/store";
-import type { ActivityLevel, ExerciseLevel, Profile, Sex, WeightUnit } from "@/lib/types";
+import { BREASTFEEDING_FLOOR, BREASTFEEDING_MAX_PACE, BREASTFEEDING_WAIT_DAYS } from "@/lib/maternity";
+import type { ActivityLevel, ExerciseLevel, Maternity, Profile, Sex, WeightUnit } from "@/lib/types";
 
 const PACES = [
   { kg: 0.25, label: "Gentle", detail: "about ¼ kg (½ lb) a week" },
@@ -58,6 +59,14 @@ export default function ProfilePage() {
   const [targetDate, setTargetDate] = useState(profile?.targetDate ?? "");
   const [goalKey, setGoalKey] = useState(0);
   const [custom, setCustom] = useState(profile?.customTarget ? String(profile.customTarget) : "");
+  const [maternity, setMaternity] = useState<Maternity | null>(profile?.maternity ?? null);
+  const [dueDate, setDueDate] = useState(profile?.dueDate ?? "");
+  const [babyBorn, setBabyBorn] = useState(profile?.babyBorn ?? "");
+  const mum = sex === "female" ? maternity : null;
+  const pregnant = mum === "pregnant";
+  const nursing = mum === "breastfeeding";
+  // No goal date while pregnant or breastfeeding: the pace is fixed or gentle.
+  const usesDate = byDate && !mum;
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -65,7 +74,7 @@ export default function ProfilePage() {
   const daysLeft = targetDate ? Math.round((parseDay(targetDate).getTime() - parseDay(today).getTime()) / 86_400_000) : 0;
   const datePace = weightKg && goalKg ? paceForDate(weightKg, goalKg, daysLeft) : null;
   // The pace the plan will use: the chosen one, or what the chosen date needs.
-  const plannedPace = byDate ? (datePace !== null && datePace > 0 && datePace <= MAX_PACE_KG ? Math.round(datePace * 100) / 100 : 0) : pace;
+  const plannedPace = usesDate ? (datePace !== null && datePace > 0 && datePace <= MAX_PACE_KG ? Math.round(datePace * 100) / 100 : 0) : nursing ? Math.min(pace, BREASTFEEDING_MAX_PACE) : pace;
   const earliest = weightKg && goalKg && weightKg > goalKg ? addDays(today, Math.ceil(((weightKg - goalKg) / MAX_PACE_KG) * 7)) : null;
   const longDate = (d: string) => parseDay(d).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
 
@@ -84,17 +93,20 @@ export default function ProfilePage() {
       goalWeightKg: g,
       activity,
       pacePerWeekKg: plannedPace,
-      targetDate: byDate && targetDate ? targetDate : null,
+      targetDate: usesDate && targetDate ? targetDate : null,
       exerciseLevel: exercise,
       // The server keeps its own note of the last email on the same field, so only the choices are saved.
       reminders: { log: reminders.log, weigh: reminders.weigh, email: reminders.email && (reminders.log || reminders.weigh) },
       weightUnit: unit,
-      customTarget: custom ? Number(custom) : null,
+      customTarget: custom && !pregnant ? Number(custom) : null,
+      maternity: mum,
+      dueDate: pregnant && dueDate ? dueDate : null,
+      babyBorn: nursing && babyBorn ? babyBorn : null,
     };
   })();
   const draftKg = weightKg ?? 0;
   const suggested = draft ? dailyTarget({ ...draft, customTarget: null }, draftKg, year) : null;
-  const atFloor = draft && suggested === safeFloor(draft.sex) && maintenance(draft, draftKg, year) - deficitForPace(plannedPace) < suggested;
+  const atFloor = draft && !mum && suggested === safeFloor(draft.sex) && maintenance(draft, draftKg, year) - deficitForPace(plannedPace) < suggested;
   const range = Number(height) >= 120 && Number(height) <= 230 ? healthyRange(Number(height)) : null;
   const ideas = range && weightKg ? goalSuggestions(weightKg, Number(height)) : [];
 
@@ -123,7 +135,15 @@ export default function ProfilePage() {
       setError(`That goal is below a healthy weight for your height. Choose ${formatWeight(healthyRange(draft.heightCm).minKg, unit)} or more.`);
       return;
     }
-    if (byDate && draft.goalWeightKg < draftKg) {
+    if (nursing && (!babyBorn || babyBorn > today)) {
+      setError("Enter your baby's date of birth, so the journal knows when gentle weight loss can start.");
+      return;
+    }
+    if (pregnant && dueDate && (dueDate < today || dueDate > addDays(today, 300))) {
+      setError("Check your due date. It should be within the next 10 months.");
+      return;
+    }
+    if (usesDate && draft.goalWeightKg < draftKg) {
       if (!targetDate || daysLeft <= 0) {
         setError("Choose a target date in the future.");
         return;
@@ -139,7 +159,6 @@ export default function ProfilePage() {
     }
     await store.saveProfile(user.uid, draft);
     // Record a weigh-in when the weight is new or has changed.
-    const today = dayKey();
     if (isNew || Math.abs(draftKg - currentKg) > 0.05 || !weights.length) {
       await store.setWeight(user.uid, { date: today, kg: Math.round(draftKg * 100) / 100 });
     }
@@ -229,6 +248,45 @@ export default function ProfilePage() {
           <p className="mt-1.5 text-sm text-muted">Used only in the calorie formula.</p>
         </fieldset>
 
+        {sex === "female" ? (
+          <fieldset>
+            <legend className="label">Are you pregnant or breastfeeding?</legend>
+            <div className="flex gap-1 rounded-xl border border-line bg-card p-1">
+              {([
+                [null, "No"],
+                ["pregnant", "Pregnant"],
+                ["breastfeeding", "Breastfeeding"],
+              ] as const).map(([m, label]) => (
+                <button key={label} type="button" aria-pressed={maternity === m} className={toggle(maternity === m)} onClick={() => setMaternity(m)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            {pregnant ? (
+              <div className="mt-3">
+                <label className="label" htmlFor="p-due">Due date (optional)</label>
+                <input id="p-due" type="date" className="field" min={today} max={addDays(today, 300)} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+                <p className="mt-1.5 text-sm text-muted">
+                  Weight loss is not advised in pregnancy, so the journal switches off your weight-loss target and gives
+                  you healthy eating plans at about 2,000 kcal a day. With a due date, it adds the extra 200 kcal for the
+                  last 3 months by itself.
+                </p>
+              </div>
+            ) : null}
+            {nursing ? (
+              <div className="mt-3">
+                <label className="label" htmlFor="p-born">Your baby&apos;s date of birth</label>
+                <input id="p-born" type="date" className="field" max={today} value={babyBorn} onChange={(e) => setBabyBorn(e.target.value)} />
+                <p className="mt-1.5 text-sm text-muted">
+                  Your target includes about 330 extra kcal for breastfeeding and never goes below{" "}
+                  {BREASTFEEDING_FLOOR.toLocaleString()} kcal. Weight loss is planned only from {BREASTFEEDING_WAIT_DAYS / 7} weeks
+                  after the birth, after your postnatal check, and at no more than {BREASTFEEDING_MAX_PACE} kg a week.
+                </p>
+              </div>
+            ) : null}
+          </fieldset>
+        ) : null}
+
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className="label" htmlFor="p-year">Year of birth</label>
@@ -299,12 +357,13 @@ export default function ProfilePage() {
           </p>
         </div>
 
+        {pregnant ? null : (
         <fieldset>
           <legend className="label">Pace</legend>
           <div className="space-y-2">
-            {PACES.map((p) => (
-              <label key={p.kg} className={`card flex cursor-pointer items-center gap-3 px-4 py-3 ${!byDate && pace === p.kg ? "border-leaf ring-2 ring-leaf/25" : ""}`}>
-                <input type="radio" name="pace" className="size-4 accent-leaf" checked={!byDate && pace === p.kg} onChange={() => {
+            {PACES.filter((p) => !nursing || p.kg <= BREASTFEEDING_MAX_PACE).map((p) => (
+              <label key={p.kg} className={`card flex cursor-pointer items-center gap-3 px-4 py-3 ${!usesDate && plannedPace === p.kg ? "border-leaf ring-2 ring-leaf/25" : ""}`}>
+                <input type="radio" name="pace" className="size-4 accent-leaf" checked={!usesDate && plannedPace === p.kg} onChange={() => {
                   setByDate(false);
                   setPace(p.kg);
                 }} />
@@ -314,6 +373,7 @@ export default function ProfilePage() {
                 </span>
               </label>
             ))}
+            {nursing ? null : (
             <label className={`card flex cursor-pointer items-center gap-3 px-4 py-3 ${byDate ? "border-leaf ring-2 ring-leaf/25" : ""}`}>
               <input type="radio" name="pace" className="size-4 accent-leaf" checked={byDate} onChange={() => setByDate(true)} />
               <span>
@@ -321,7 +381,8 @@ export default function ProfilePage() {
                 <span className="text-muted">, I will choose when</span>
               </span>
             </label>
-            {byDate ? (
+            )}
+            {usesDate ? (
               <div>
                 <label className="label" htmlFor="p-date">Reach my goal by</label>
                 <input id="p-date" type="date" className="field" min={addDays(today, 7)} value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
@@ -338,6 +399,7 @@ export default function ProfilePage() {
             ) : null}
           </div>
         </fieldset>
+        )}
 
         <fieldset>
           <legend className="label">Exercise plan</legend>
@@ -391,7 +453,7 @@ export default function ProfilePage() {
         </fieldset>
 
         <section className="card p-5" aria-live="polite">
-          <p className="text-sm text-muted">Suggested daily target</p>
+          <p className="text-sm text-muted">{pregnant ? "Daily target while pregnant" : "Suggested daily target"}</p>
           <p className="font-display text-5xl tabular-nums text-leaf">
             {suggested ? suggested.toLocaleString() : "—"}
             <span className="ml-2 text-lg text-muted">kcal</span>
@@ -401,10 +463,15 @@ export default function ProfilePage() {
               This is the lowest target the journal suggests. Your pace may be a little slower than chosen.
             </p>
           ) : null}
+          {pregnant ? null : (
           <div className="mt-4">
             <label className="label" htmlFor="p-custom">Or set your own target (optional)</label>
             <input id="p-custom" className="field" inputMode="numeric" placeholder="Leave empty to use the suggestion" value={custom} onChange={(e) => setCustom(e.target.value.replace(/\D/g, ""))} />
+            {nursing ? (
+              <p className="mt-1.5 text-sm text-muted">While breastfeeding, a target of your own never goes below {BREASTFEEDING_FLOOR.toLocaleString()} kcal.</p>
+            ) : null}
           </div>
+          )}
         </section>
 
         <div aria-live="polite">
