@@ -15,7 +15,15 @@ export interface Profile {
   heightCm: number;
   startWeightKg: number;
   goalWeightKg: number;
-  activity: ActivityLevel;
+  /**
+   * The activity level picked before 23 Dec 2026. It no longer changes the
+   * target and is kept only to tell those members about the change.
+   */
+  activity?: ActivityLevel;
+  /** A physically active job (lifting, carrying, manual work), which raises the base target a little. */
+  activeJob?: boolean;
+  /** True once the person has seen or dismissed the note about the new way targets are worked out. */
+  targetNoticeSeen?: boolean;
   /** Planned loss per week, in kg. */
   pacePerWeekKg: number;
   weightUnit: WeightUnit;

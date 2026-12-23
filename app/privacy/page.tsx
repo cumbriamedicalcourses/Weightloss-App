@@ -14,7 +14,7 @@ const BODY: Block[] = [
   { h: "What we collect" },
   { list: [
     "Your account: your email address and first name, and your basic Google profile if you sign in with Google. Passwords are handled by Google's sign-in service and we never see them.",
-    "Your profile: sex, year of birth, height, weight, goal weight, activity level and chosen pace. These are used to work out your daily calorie target.",
+    "Your profile: sex, year of birth, height, weight, goal weight, whether your job is physically active and chosen pace. These are used to work out your daily calorie target.",
     "Your journal: the food, drink and exercise you log, your water count, your weigh-ins, the foods you mark as favourites, the meals and recipes you save, the foods you add from a product label, any step counts, fasting hours and body measurements you enter, and, if you choose to use it, the name of a medicine you take and the dates you took it.",
     "Photos and descriptions of meals, and photos of nutrition labels, only for the moment it takes to read them. They are not saved in your journal or on our servers.",
     "Steps from Apple Health or Health Connect, only if you switch this on in the iPhone or Android app. The app reads your daily step total and nothing else, and saves it in your journal like a step count you type in. It never writes to Apple Health or Health Connect, and the information is never used for advertising, sold or shared. You can turn it off on the Today page or in your phone's settings at any time.",

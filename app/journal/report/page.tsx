@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useJournal } from "@/lib/journal";
 import { store } from "@/lib/store";
-import { ACTIVITY_LABEL, formatWeight } from "@/lib/calc";
+import { formatWeight } from "@/lib/calc";
 import { addDays, dayKey, parseDay } from "@/lib/dates";
 import { WEEKLY_UNIT_GUIDE } from "@/lib/drinks";
 import { isOlder, levelOf, weeklyMinutes } from "@/lib/exercise-plan";
@@ -91,7 +91,7 @@ export default function ReportPage() {
             <Row label="Name">{profile.name || "Not given"}</Row>
             <Row label="Age and sex">{age} years, {profile.sex}</Row>
             <Row label="Height">{profile.heightCm} cm</Row>
-            <Row label="Usual activity">{ACTIVITY_LABEL[profile.activity]}</Row>
+            <Row label="Physically active job">{profile.activeJob ? "Yes" : "No"}</Row>
           </dl>
         </Block>
 

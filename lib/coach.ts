@@ -1,4 +1,4 @@
-import { ACTIVITY_LABEL, bmi, proteinTarget } from "./calc";
+import { bmi, proteinTarget } from "./calc";
 import { allowedPace, isBreastfeeding, isPregnant } from "./maternity";
 import { addDays } from "./dates";
 import { levelOf } from "./exercise-plan";
@@ -67,7 +67,7 @@ export function coachContext(input: {
     );
   }
   lines.push(`Protein aim: about ${proteinTarget(currentKg)} g a day`);
-  lines.push(`Everyday activity: ${ACTIVITY_LABEL[profile.activity]}. Exercise plan: ${levelOf(profile.exerciseLevel).label} (${levelOf(profile.exerciseLevel).detail})`);
+  lines.push(`Physically active job: ${profile.activeJob ? "yes" : "no"}. Exercise plan: ${levelOf(profile.exerciseLevel).label} (${levelOf(profile.exerciseLevel).detail})`);
 
   const recentWeights = weights.slice(-8);
   if (recentWeights.length) {
