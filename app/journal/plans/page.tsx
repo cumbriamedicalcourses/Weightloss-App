@@ -246,6 +246,14 @@ export default function PlansPage() {
         Not keen on a dish? Tap “Swap” to pick another.
       </p>
 
+      <Link href="/journal/eating-out" className="card mt-4 flex items-center justify-between gap-3 p-4 transition hover:border-leaf">
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-ink">Eating out or having a takeaway?</span>
+          <span className="block text-sm text-muted">Calories and lighter swaps for curry, Chinese, fish and chips, pub meals and more</span>
+        </span>
+        <span aria-hidden className="text-xl text-leaf">›</span>
+      </Link>
+
       <div className="mt-5 space-y-4">
         <Chips
           label="Plan"

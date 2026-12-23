@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useAuth } from "@/lib/auth";
 import { useJournal } from "@/lib/journal";
@@ -147,6 +148,13 @@ export default function AddFood({ date, onClose }: { date: string; onClose: () =
           </button>
         ))}
       </div>
+
+      <p className="-mt-2 mb-4 text-sm text-muted">
+        Takeaway or meal out?{" "}
+        <Link href="/journal/eating-out" className="font-semibold text-leaf underline-offset-4 hover:underline" onClick={onClose}>
+          Use the eating out guide
+        </Link>
+      </p>
 
       {shown === "recent" ? (
         <RecentTab
