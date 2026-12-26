@@ -215,7 +215,7 @@ function Library({ access }: { access: Access }) {
 
   return (
     <>
-      <div className="sticky top-0 z-10 -mx-5 mt-6 bg-paper/95 px-5 py-3 backdrop-blur">
+      <div className="sticky top-0 z-10 -mx-5 mt-6 bg-page/95 px-5 py-3 backdrop-blur">
         <div role="group" aria-label="Filter by topic" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
           {["All", ...VIDEO_TOPICS].map((t) => (
             <button

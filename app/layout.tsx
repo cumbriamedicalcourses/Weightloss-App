@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#eaf4fb",
+  themeColor: "#a5d1fc",
   width: "device-width",
   initialScale: 1,
   // Lets the iPhone app fill the screen; the safe-area padding keeps content clear of the clock and home bar.
