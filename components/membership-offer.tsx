@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Icon, type IconName } from "@/components/icons";
-import { GUARANTEE_DAYS, PLANS, trialDaysFor, type Plan } from "@/lib/membership-shared";
+import { GUARANTEE_DAYS, LAUNCH_OFFER_LINE, plansFor, trialDaysFor, type Plan } from "@/lib/membership-shared";
 import { hasBookOffer, savedGym, savedInvite } from "@/lib/book-offer";
 import { gymBySlug } from "@/lib/gyms";
 import { useMembership } from "@/lib/use-membership";
@@ -82,7 +82,7 @@ function PlansOffer({ locked }: { locked: boolean }) {
       </p>
 
       <div className="mt-5 grid gap-3" role="radiogroup" aria-label="Choose a plan">
-        {PLANS.map((p) => {
+        {plansFor(Boolean(view?.launchOffer)).map((p) => {
           const on = plan === p.id;
           return (
             <button
@@ -113,13 +113,15 @@ function PlansOffer({ locked }: { locked: boolean }) {
               </span>
               {p.id === "yearly" ? (
                 <span className="absolute -top-2.5 right-4 rounded-full bg-clay px-2.5 py-0.5 text-xs font-semibold text-white">
-                  Best value
+                  {view?.launchOffer ? "Launch offer" : "Best value"}
                 </span>
               ) : null}
             </button>
           );
         })}
       </div>
+
+      {view?.launchOffer ? <p className="mt-3 text-sm text-muted">{LAUNCH_OFFER_LINE}</p> : null}
 
       {error ? <p className="mt-4 rounded-xl bg-clay-soft px-3.5 py-3 text-sm text-clay" role="alert">{error}</p> : null}
 

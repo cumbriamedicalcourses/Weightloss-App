@@ -25,6 +25,7 @@ import { addDays, dayKey, parseDay } from "@/lib/dates";
 import { useJournal } from "@/lib/journal";
 import { store } from "@/lib/store";
 import { weekStart } from "@/lib/target";
+import { BREASTFEEDING_MAX_PACE, isBreastfeeding, isPregnant } from "@/lib/maternity";
 import type { Entry, Profile, WeightUnit } from "@/lib/types";
 
 const longDate = (d: string) => parseDay(d).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -39,9 +40,14 @@ function JoinForm({ profile, currentKg, onCancel, onDone }: { profile: Profile; 
     ...(nextMonday !== group ? [{ date: nextMonday, label: "Next Monday" }] : []),
     ...(group ? [{ date: group, label: "With the Facebook group" }] : []),
   ];
-  const reached = currentKg <= profile.goalWeightKg;
+  const pregnant = isPregnant(profile);
+  // No weight-loss pace in pregnancy, so the plan stays as it is, as when the goal is reached.
+  const reached = currentKg <= profile.goalWeightKg || pregnant;
+  const paces = isBreastfeeding(profile) ? CHALLENGE_PACES.filter((p) => p.kg <= BREASTFEEDING_MAX_PACE) : CHALLENGE_PACES;
   const [pace, setPace] = useState(
-    CHALLENGE_PACES.some((p) => p.kg === profile.pacePerWeekKg) && !profile.targetDate ? profile.pacePerWeekKg : DEFAULT_CHALLENGE_PACE,
+    paces.some((p) => p.kg === profile.pacePerWeekKg) && !profile.targetDate
+      ? profile.pacePerWeekKg
+      : Math.min(DEFAULT_CHALLENGE_PACE, paces[paces.length - 1].kg),
   );
   const [start, setStart] = useState(today);
   const [busy, setBusy] = useState(false);
@@ -81,13 +87,15 @@ function JoinForm({ profile, currentKg, onCancel, onDone }: { profile: Profile; 
 
       {reached ? (
         <p className="card mt-3 p-4 text-sm text-ink">
-          You have reached your goal weight, so your plan stays as it is. Use the 90 days to build the habits that help you keep it.
+          {pregnant
+            ? "There is no weight-loss pace while you are pregnant, so your healthy eating plan stays as it is. Use the 90 days to build habits that help you and your baby."
+            : "You have reached your goal weight, so your plan stays as it is. Use the 90 days to build the habits that help you keep it."}
         </p>
       ) : (
         <fieldset className="mt-5">
           <legend className="label">Your pace for the 90 days</legend>
           <div className="space-y-2">
-            {CHALLENGE_PACES.map((p) => (
+            {paces.map((p) => (
               <label key={p.kg} className={`card flex cursor-pointer items-center gap-3 px-4 py-3 ${pace === p.kg ? "border-leaf ring-2 ring-leaf/25" : ""}`}>
                 <input type="radio" name="pace" className="size-4 accent-leaf" checked={pace === p.kg} onChange={() => setPace(p.kg)} />
                 <span>

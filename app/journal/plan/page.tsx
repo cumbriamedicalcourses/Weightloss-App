@@ -1,9 +1,11 @@
 "use client";
 
+import SourcesLink from "@/components/sources-link";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { formatWeight, proteinTarget } from "@/lib/calc";
 import { weeklyCheckIn } from "@/lib/checkin";
+import { dayBonus } from "@/lib/deficit";
 import { planReview } from "@/lib/plan-review";
 import { addDays, dayKey, parseDay } from "@/lib/dates";
 import { OLDER_FROM_AGE, isOlder, levelOf, sessionKcal, sessions, weeklyKcal, weeklyMinutes } from "@/lib/exercise-plan";
@@ -11,6 +13,7 @@ import { useJournal } from "@/lib/journal";
 import { DAY_NAMES, nearestBand } from "@/lib/plans";
 import { store } from "@/lib/store";
 import { target as planTarget } from "@/lib/target";
+import { isPregnant } from "@/lib/maternity";
 import type { Entry } from "@/lib/types";
 
 export default function PlanPage() {
@@ -30,7 +33,8 @@ export default function PlanPage() {
 
   const unit = profile?.weightUnit ?? "kg";
   const review = useMemo(() => {
-    if (!profile) return null;
+    // The weekly review is about weight loss, which is switched off in pregnancy.
+    if (!profile || isPregnant(profile)) return null;
     const plan = planTarget(profile, currentKg, today);
     const longDate = (d: string) => parseDay(d).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
     return planReview({
@@ -39,6 +43,7 @@ export default function PlanPage() {
         weights,
         today,
         target,
+        bonusKcalFor: (d) => (profile ? dayBonus(profile, recent, d, currentKg).kcal : 0),
         proteinGoal: proteinTarget(currentKg),
         formatWeight: (kg) => formatWeight(kg, unit),
       }),
@@ -92,7 +97,13 @@ export default function PlanPage() {
 
       <section className="card mt-4 p-5" aria-label="Target">
         <h2 className="font-semibold text-ink">Target</h2>
-        {plan.reached ? (
+        {isPregnant(profile) ? (
+          <p className="mt-1 text-ink">
+            While you are pregnant there is no weight-loss target. Your plan is healthy eating at about{" "}
+            {target.toLocaleString()} kcal a day.{" "}
+            <Link href="/journal/plans" className="font-semibold text-leaf hover:underline">See the pregnancy meal plans</Link>
+          </p>
+        ) : plan.reached ? (
           <p className="mt-1 text-ink">You have reached {formatWeight(profile.goalWeightKg, unit)}. Well done.</p>
         ) : (
           <>
@@ -121,14 +132,15 @@ export default function PlanPage() {
               <dd className="mt-0.5 font-display text-2xl tabular-nums text-ink">{plan.fromFood} kcal</dd>
             </div>
             <div className="border-l border-line">
-              <dt className="text-xs uppercase tracking-wide text-muted">Exercise, extra</dt>
+              <dt className="text-xs uppercase tracking-wide text-muted">Exercise plan burns</dt>
               <dd className="mt-0.5 font-display text-2xl tabular-nums text-leaf">
                 {plan.fromActivity > 0 ? `about ${plan.fromActivity} kcal` : "none yet"}
               </dd>
             </div>
           </dl>
           <p className="mt-3 text-sm text-muted">
-            Your exercise is a bonus on top and does not change your food target. These figures are estimates, and
+            Your food target leaves this gap on a day of mostly sitting. Steps and logged exercise are added to that
+            day&rsquo;s food target, so the gap stays the same if you eat to it. These figures are estimates, and
             people differ, so your weekly weigh-in is the real guide.{" "}
             <Link href="/how-we-calculate#target" className="font-semibold text-leaf underline-offset-4 hover:underline">
               How we calculate this
@@ -154,8 +166,8 @@ export default function PlanPage() {
         {!list.length ? (
           <>
             <p className="mt-1 text-muted">
-              You have not chosen an exercise plan, so all of your calorie gap comes from food. Adding one is a bonus on
-              top and helps your heart, mood and sleep.
+              You have not chosen an exercise plan. Your calorie gap comes from food either way, and exercise helps your
+              heart, mood and sleep.
             </p>
             <Link href="/journal/profile" className="btn-quiet mt-4 w-full">
               Choose an exercise plan
@@ -169,7 +181,7 @@ export default function PlanPage() {
             </p>
             <p className="mt-3 rounded-xl bg-leaf-soft px-3.5 py-2.5 text-ink">
               Follow it exactly and you burn about <strong className="tabular-nums">{plannedKcal.toLocaleString()} kcal</strong> a week
-              at your current weight. This is an estimate, and it is a bonus: your food target stays the same.
+              at your current weight. This is an estimate. Each session you log is added to that day&rsquo;s food target.
             </p>
             <div
               className="mt-4 h-2.5 overflow-hidden rounded-full bg-leaf-soft"
@@ -246,6 +258,7 @@ export default function PlanPage() {
             </p>
           </>
         )}
+        <SourcesLink anchor="exercise">Where the exercise plan comes from, with sources</SourcesLink>
       </section>
     </>
   );

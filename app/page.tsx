@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { FACEBOOK_GROUP } from "@/lib/challenge";
+import { FACEBOOK_PAGE, ORGANIZATION_JSON_LD, YOUTUBE_CHANNEL } from "@/lib/social";
 import { Icon, type IconName } from "@/components/icons";
-import { GUARANTEE_DAYS, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
+import { GUARANTEE_DAYS, LAUNCH_OFFER_LINE, TRIAL_DAYS, plansFor } from "@/lib/membership-shared";
+import { launchOfferLive } from "@/lib/membership";
 import { Logo } from "@/components/logo";
 import { AppTourPlayer } from "@/components/app-tour";
 import { APP_TOUR_MINUTES, APP_TOUR_VIDEO } from "@/lib/app-tour";
@@ -27,6 +29,7 @@ const features: { icon: IconName; title: string; body: string }[] = [
   { icon: "camera", title: "Photo estimates", body: "Snap your plate and check the suggested calories." },
   { icon: "barcode", title: "Barcode scanner", body: "Scan packets and cans for exact label figures." },
   { icon: "plans", title: "12 meal plans", body: "With swaps and a ready-made shopping list." },
+  { icon: "plans", title: "Pregnancy and breastfeeding plans", body: "Healthy Western and Indian meals that follow NHS advice." },
   { icon: "exercise", title: "Exercise programme", body: "A weekly plan for under 50s and over 50s." },
   { icon: "coach", title: "Personal coach", body: "Questions answered using your own journal." },
   { icon: "video", title: "Video library", body: "20 narrated lessons for members, plus free guides and quick tips." },
@@ -116,9 +119,14 @@ function BookAndPhone() {
   );
 }
 
+// Built again every hour, so the January launch price appears and goes on its own.
+export const revalidate = 3600;
+
 export default function Home() {
+  const launch = launchOfferLive();
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD).replace(/</g, "\\u003c") }} />
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5">
         <Link href="/"><Logo /></Link>
         <nav className="flex items-center gap-5" aria-label="Site">
@@ -234,10 +242,12 @@ export default function Home() {
               Every feature is included in both plans. Cancel before your free week ends and you pay nothing.
             </p>
             <div className="mt-8 grid gap-4 md:max-w-3xl md:grid-cols-2">
-              {PLANS.map((p) => (
+              {plansFor(launch).map((p) => (
                 <div key={p.id} className={`relative rounded-2xl border-2 p-6 ${p.id === "yearly" ? "border-leaf" : "border-line"}`}>
                   {p.id === "yearly" ? (
-                    <span className="absolute -top-3 left-6 rounded-full bg-clay px-3 py-0.5 text-xs font-semibold text-white">Best value</span>
+                    <span className="absolute -top-3 left-6 rounded-full bg-clay px-3 py-0.5 text-xs font-semibold text-white">
+                      {launch ? "Launch offer" : "Best value"}
+                    </span>
                   ) : null}
                   <p className="font-semibold text-ink">{p.name}</p>
                   <p className="mt-2">
@@ -248,6 +258,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
+            {launch ? <p className="mt-4 max-w-2xl text-sm text-muted">{LAUNCH_OFFER_LINE}</p> : null}
             <ul className="mt-6 space-y-2 text-ink">
               {[
                 `${TRIAL_DAYS}-day free trial, then your chosen plan`,
@@ -281,6 +292,8 @@ export default function Home() {
           <p className="mt-3">
             <Link href="/learn" className="underline-offset-4 hover:underline">Learn</Link> ·{" "}
             <Link href="/videos" className="underline-offset-4 hover:underline">Videos</Link> ·{" "}
+            <a href={FACEBOOK_PAGE} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">Facebook</a> ·{" "}
+            <a href={YOUTUBE_CHANNEL} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">YouTube</a> ·{" "}
             <a href={FACEBOOK_GROUP} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">90-day challenge group</a> ·{" "}
             <Link href="/how-we-calculate" className="underline-offset-4 hover:underline">How we calculate</Link> ·{" "}
             <Link href="/compare" className="underline-offset-4 hover:underline">Compare apps</Link> ·{" "}

@@ -1,30 +1,24 @@
 import { maintenance } from "./calc";
 import { addDays } from "./dates";
-import type { ActivityLevel, Entry, Profile } from "./types";
+import type { Entry, Profile } from "./types";
 
 /** Approximate energy in one kilogram of body fat. */
 const KCAL_PER_KG_FAT = 7700;
 
 /**
  * Walking at about 100 steps a minute is moderate activity of about 3 METs
- * (Tudor-Locke and others, 2018). Taking away the 1 MET the body uses at rest
- * leaves 2 METs of extra energy for each minute of walking.
+ * (Tudor-Locke and others, 2018). Calories = METs x weight (kg) x hours, so
+ * each step is worth 3 x weight / 6,000 kcal: about 40 kcal per 1,000 steps
+ * at 80 kg, the same range step counters show. This is the full, standard
+ * figure, including the energy the body uses at rest.
  */
 const STEPS_PER_MINUTE = 100;
-const WALKING_NET_MET = 2;
+const WALKING_MET = 3;
 
-/**
- * Steps already allowed for in the activity level chosen in the profile, so
- * they are not counted twice. The levels follow the step bands of Tudor-Locke
- * and Bassett (2004): under 5,000 a day is sedentary, 5,000 to 7,499 low
- * active, 7,500 to 9,999 somewhat active and 10,000 or more active.
- */
-export const BASELINE_STEPS: Record<ActivityLevel, number> = {
-  sedentary: 2500,
-  light: 5000,
-  moderate: 7500,
-  active: 10000,
-};
+/** Standard calories for a number of steps at a body weight. */
+export function kcalForSteps(steps: number, weightKg: number) {
+  return Math.round(((Math.max(0, steps) / STEPS_PER_MINUTE) * WALKING_MET * weightKg) / 60);
+}
 
 /** Rough steps taken during a logged activity, which the step count also includes. */
 export function stepsInExercise(e: Pick<Entry, "name" | "minutes">) {
@@ -40,10 +34,46 @@ export function netExercise(e: Pick<Entry, "calories" | "minutes">, weightKg: nu
   return Math.max(0, Math.round(e.calories - weightKg * ((e.minutes ?? 0) / 60)));
 }
 
-/** Extra energy from steps above the everyday baseline, leaving out steps from logged walks and runs. */
-export function stepCalories(steps: number, baseline: number, inExercise: number, weightKg: number) {
-  const counted = Math.max(0, steps - baseline - inExercise);
-  return { counted, kcal: Math.round(((counted / STEPS_PER_MINUTE) * WALKING_NET_MET * weightKg) / 60) };
+/** Step calories, leaving out steps taken during logged walks and runs, which count as exercise instead. */
+export function stepCalories(steps: number, inExercise: number, weightKg: number) {
+  const counted = Math.max(0, steps - inExercise);
+  return { counted, kcal: Math.round(kcalForSteps(counted, weightKg) / 10) * 10 };
+}
+
+export interface DayBonus {
+  /** The day's step count, 0 when none was entered. */
+  steps: number;
+  /** Standard calories for every step of the day, as a step counter shows. */
+  allStepKcal: number;
+  /** Steps outside logged walks and runs, the ones added for steps. */
+  stepsCounted: number;
+  stepKcal: number;
+  /** The extra burn of logged exercise, above what the body uses at rest. */
+  exerciseKcal: number;
+  /** Everything added to the day's food target. */
+  kcal: number;
+}
+
+/**
+ * What a day's activity adds to its food target (Rahil's decision, 23 Dec
+ * 2026): the base target allows for a day of mostly sitting, and steps and
+ * logged exercise add the rest. Exercise counts only its burn above resting,
+ * and steps taken during logged walks and runs are taken off the step count,
+ * so each walk is counted once.
+ */
+export function dayBonus(profile: Pick<Profile, "steps">, entries: Entry[], date: string, weightKg: number): DayBonus {
+  const exercise = entries.filter((e) => e.date === date && e.kind === "exercise");
+  const exerciseKcal = Math.round(exercise.reduce((s, e) => s + netExercise(e, weightKg), 0) / 10) * 10;
+  const steps = profile.steps?.[date] ?? 0;
+  const st = stepCalories(steps, exercise.reduce((s, e) => s + stepsInExercise(e), 0), weightKg);
+  return {
+    steps,
+    allStepKcal: Math.round(kcalForSteps(steps, weightKg) / 10) * 10,
+    stepsCounted: st.counted,
+    stepKcal: st.kcal,
+    exerciseKcal,
+    kcal: st.kcal + exerciseKcal,
+  };
 }
 
 export interface DayDeficit {
@@ -62,24 +92,20 @@ export interface DayDeficit {
 export function dayDeficit(profile: Profile, entries: Entry[], date: string, weightKg: number): DayDeficit {
   const day = entries.filter((e) => e.date === date);
   const food = day.filter((e) => e.kind === "food");
-  const exercise = day.filter((e) => e.kind === "exercise");
   const need = Math.round(maintenance(profile, weightKg, Number(date.slice(0, 4))) / 10) * 10;
   const eaten = food.reduce((s, e) => s + e.calories, 0);
   const fromFood = need - eaten;
-  const fromExercise = exercise.reduce((s, e) => s + netExercise(e, weightKg), 0);
-  const steps = profile.steps?.[date] ?? 0;
-  const inExercise = exercise.reduce((s, e) => s + stepsInExercise(e), 0);
-  const st = stepCalories(steps, BASELINE_STEPS[profile.activity], inExercise, weightKg);
+  const bonus = dayBonus(profile, day, date, weightKg);
   return {
     date,
     logged: food.length > 0,
     need,
     eaten,
     fromFood,
-    fromExercise,
-    fromSteps: st.kcal,
-    stepsCounted: st.counted,
-    total: fromFood + fromExercise + st.kcal,
+    fromExercise: bonus.exerciseKcal,
+    fromSteps: bonus.stepKcal,
+    stepsCounted: bonus.stepsCounted,
+    total: fromFood + bonus.kcal,
   };
 }
 

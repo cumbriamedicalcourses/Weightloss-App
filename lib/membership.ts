@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { admin } from "./admin";
-import { TRIAL_DAYS, type MembershipView, type Plan } from "./membership-shared";
+import { TRIAL_DAYS, launchDatesActive, type MembershipView, type Plan } from "./membership-shared";
 
 /**
  * Server-only membership logic. Payments run through Stripe Checkout and the
@@ -22,6 +22,8 @@ export interface MembershipRecord {
   cancelAtPeriodEnd?: boolean;
   /** Set once a person has had a subscription, so the free week is given only once. */
   trialUsed?: boolean;
+  /** Started on the yearly launch offer (first year £59.99). */
+  launchOffer?: boolean;
   updatedAt?: number;
 }
 
@@ -36,6 +38,11 @@ export function stripe(): Stripe | null {
 
 export function membershipRequired() {
   return process.env.MEMBERSHIP_REQUIRED === "1" && stripe() !== null;
+}
+
+/** The yearly launch offer is on: inside its dates, with the Stripe coupon set up. */
+export function launchOfferLive(now = Date.now()) {
+  return launchDatesActive(now) && Boolean(process.env.STRIPE_LAUNCH_COUPON);
 }
 
 export function priceFor(plan: Plan) {
@@ -113,6 +120,8 @@ export async function membershipView(uid: string): Promise<MembershipView> {
       : false;
   const free = always || tester;
   return {
+    launchOffer: launchOfferLive(),
+    onLaunchOffer: Boolean(m.launchOffer),
     required,
     access: !required || free || statusGivesAccess(m.status),
     free,
@@ -151,6 +160,7 @@ export async function saveSubscription(sub: Stripe.Subscription, uidHint?: strin
     periodEnd: item?.current_period_end ?? null,
     cancelAtPeriodEnd: sub.cancel_at_period_end,
     trialUsed: true,
+    launchOffer: sub.metadata?.launch === "1",
     updatedAt: Date.now(),
   };
   await r.set(record, { merge: true });

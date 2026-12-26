@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useJournal } from "@/lib/journal";
 import { store } from "@/lib/store";
-import { ACTIVITY_LABEL, formatWeight } from "@/lib/calc";
+import { formatWeight } from "@/lib/calc";
 import { addDays, dayKey, parseDay } from "@/lib/dates";
 import { WEEKLY_UNIT_GUIDE } from "@/lib/drinks";
 import { isOlder, levelOf, weeklyMinutes } from "@/lib/exercise-plan";
@@ -12,6 +12,16 @@ import { formatLength, lengthUnit } from "@/lib/measurements";
 import { injectionRecord } from "@/lib/glp1";
 import { REPORT_DAYS, buildReport } from "@/lib/report";
 import type { Entry } from "@/lib/types";
+
+/** Printed at the foot of the report so a GP can see where each figure comes from. */
+const REPORT_SOURCES = [
+  { text: "Energy target: Mifflin-St Jeor equation, Am J Clin Nutr 1990;51:241-7.", href: "https://doi.org/10.1093/ajcn/51.2.241" },
+  { text: "Safe pace and waist-to-height bands: NICE guideline NG246, 2025.", href: "https://www.nice.org.uk/guidance/ng246" },
+  { text: "Calorie floors: NHLBI Clinical Guidelines on Overweight and Obesity in Adults, 1998.", href: "https://www.ncbi.nlm.nih.gov/books/NBK2003/" },
+  { text: "BMI categories: WHO Technical Report Series 894, 2000.", href: "https://iris.who.int/handle/10665/42330" },
+  { text: "Alcohol units: UK Chief Medical Officers' Low Risk Drinking Guidelines, 2016.", href: "https://www.gov.uk/government/publications/alcohol-consumption-advice-on-low-risk-drinking" },
+  { text: "Exercise: UK Chief Medical Officers' Physical Activity Guidelines, 2019.", href: "https://www.gov.uk/government/publications/physical-activity-guidelines-uk-chief-medical-officers-report" },
+];
 
 const longDate = (d: string) => parseDay(d).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
 
@@ -81,7 +91,7 @@ export default function ReportPage() {
             <Row label="Name">{profile.name || "Not given"}</Row>
             <Row label="Age and sex">{age} years, {profile.sex}</Row>
             <Row label="Height">{profile.heightCm} cm</Row>
-            <Row label="Usual activity">{ACTIVITY_LABEL[profile.activity]}</Row>
+            <Row label="Physically active job">{profile.activeJob ? "Yes" : "No"}</Row>
           </dl>
         </Block>
 
@@ -162,6 +172,20 @@ export default function ReportPage() {
           protein are estimates from food logs. BMI and waist-to-height ratio are screening measures and are less
           reliable in pregnancy, in very muscular people and in some ethnic groups.
         </p>
+        <div className="mt-3 text-xs text-muted">
+          <p className="font-semibold text-ink">Sources</p>
+          <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+            {REPORT_SOURCES.map((r) => (
+              <li key={r.href}>
+                {r.text} <span className="break-all">{r.href.replace(/^https:\/\//, "")}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-1 print:hidden">
+            Every formula is explained on{" "}
+            <Link href="/how-we-calculate" className="font-semibold text-leaf underline-offset-4 hover:underline">How we calculate</Link>.
+          </p>
+        </div>
       </article>
     </>
   );

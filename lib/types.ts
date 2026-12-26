@@ -5,6 +5,8 @@ export type WeightUnit = "kg" | "lb" | "st";
 /** How much planned exercise the person has chosen. "none" leaves the whole calorie gap to food. */
 export type ExerciseLevel = "none" | "starting" | "building" | "active";
 export type ActivityLevel = "sedentary" | "light" | "moderate" | "active";
+/** Pregnancy or breastfeeding, which turns weight-loss targets off or limits them. */
+export type Maternity = "pregnant" | "breastfeeding";
 
 export interface Profile {
   name: string;
@@ -13,7 +15,15 @@ export interface Profile {
   heightCm: number;
   startWeightKg: number;
   goalWeightKg: number;
-  activity: ActivityLevel;
+  /**
+   * The activity level picked before 23 Dec 2026. It no longer changes the
+   * target and is kept only to tell those members about the change.
+   */
+  activity?: ActivityLevel;
+  /** A physically active job (lifting, carrying, manual work), which raises the base target a little. */
+  activeJob?: boolean;
+  /** True once the person has seen or dismissed the note about the new way targets are worked out. */
+  targetNoticeSeen?: boolean;
   /** Planned loss per week, in kg. */
   pacePerWeekKg: number;
   weightUnit: WeightUnit;
@@ -28,6 +38,8 @@ export interface Profile {
   favourites?: Favourite[];
   /** Meals and recipes the person has saved to log again in one tap. */
   savedMeals?: SavedMeal[];
+  /** Packaged foods the person added from a photo of the label. */
+  myFoods?: MyFood[];
   /** Glasses of water drunk, by day (YYYY-MM-DD). */
   water?: Record<string, number>;
   /** Body measurements in centimetres, by day (YYYY-MM-DD). */
@@ -42,6 +54,12 @@ export interface Profile {
   glp1?: Glp1;
   /** The 90-day habit challenge, for people who join it. */
   challenge?: Challenge;
+  /** Set when the person is pregnant or breastfeeding. Null or missing means neither. */
+  maternity?: Maternity | null;
+  /** The baby's due date (YYYY-MM-DD), when pregnant and the person gave it. */
+  dueDate?: string | null;
+  /** The baby's date of birth (YYYY-MM-DD), when breastfeeding. */
+  babyBorn?: string | null;
 }
 
 export type ChallengeFeeling = "good" | "okay" | "hard";
@@ -153,6 +171,19 @@ export interface FoodResult {
   carbsPer100g?: number;
   fatPer100g?: number;
   measures: { label: string; grams: number }[];
+  /** Where the figures come from. Missing means USDA, for results saved before sources were sent. */
+  origin?: FoodOrigin;
+  /** The record in that source: a USDA id, a CoFID code or a barcode. */
+  ref?: string;
+  /** "ml" when the figures are per 100 ml (alcoholic drinks in the UK food tables). */
+  unit?: "ml";
+}
+
+/** A packaged food the person added themselves from a photo of its nutrition label. */
+export interface MyFood extends FoodResult {
+  /** The barcode, when the food was added after a scan found nothing. */
+  barcode?: string;
+  addedAt: number;
 }
 
 export interface EstimateItem extends Macros {

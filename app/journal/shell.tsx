@@ -7,6 +7,7 @@ import { JournalProvider, useJournal } from "@/lib/journal";
 import AppTabs from "@/components/app-tabs";
 import MembershipOffer from "@/components/membership-offer";
 import { PhoneStepsSync } from "@/components/steps-card";
+import { QuickAddProvider } from "@/components/quick-add";
 import { MembershipProvider, useMembership } from "@/lib/use-membership";
 
 function Loading() {
@@ -66,6 +67,7 @@ function Inner({ children }: { children: ReactNode }) {
   return (
     <MembershipProvider>
       <JournalProvider fallback={<Loading />}>
+        <QuickAddProvider>
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pb-28 pt-4 print:max-w-none print:p-0">
           {preview ? (
             <p className="mb-4 rounded-xl bg-clay-soft px-3.5 py-2.5 text-sm text-clay print:hidden">
@@ -78,6 +80,7 @@ function Inner({ children }: { children: ReactNode }) {
           <PhoneStepsSync />
         </div>
         <AppTabs />
+        </QuickAddProvider>
       </JournalProvider>
     </MembershipProvider>
   );

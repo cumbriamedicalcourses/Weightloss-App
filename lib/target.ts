@@ -1,5 +1,6 @@
 import { MAX_PACE_KG, activityExtra, dailyTarget, maintenance, paceForDate } from "./calc";
 import { addDays, parseDay } from "./dates";
+import { BREASTFEEDING_EXTRA, allowedPace, isBreastfeeding, isPregnant } from "./maternity";
 import type { Profile } from "./types";
 
 export interface Target {
@@ -35,6 +36,10 @@ export function weekStart(day: string) {
  * not daily, and never above the safe maximum.
  */
 export function livePace(profile: Profile, currentKg: number, today: string) {
+  // No loss is planned in pregnancy, and only a gentle one while breastfeeding.
+  if (isPregnant(profile) || isBreastfeeding(profile)) {
+    return { paceKg: allowedPace(profile, profile.pacePerWeekKg, today), byDate: false, dateAtRisk: false };
+  }
   const toGo = currentKg - profile.goalWeightKg;
   if (!profile.targetDate || profile.targetDate <= today || toGo <= 0) {
     return { paceKg: profile.pacePerWeekKg, byDate: false, dateAtRisk: false };
@@ -58,7 +63,8 @@ export function target(stored: Profile, currentKg: number, today: string): Targe
   const profile = { ...stored, pacePerWeekKg: live.paceKg };
   const toGoKg = currentKg - profile.goalWeightKg;
   const year = Number(today.slice(0, 4));
-  const fromFood = Math.max(0, Math.round((maintenance(profile, currentKg, year) - dailyTarget(profile, currentKg, year)) / 10) * 10);
+  const burned = maintenance(profile, currentKg, year) + (isBreastfeeding(profile) ? BREASTFEEDING_EXTRA : 0);
+  const fromFood = isPregnant(profile) ? 0 : Math.max(0, Math.round((burned - dailyTarget(profile, currentKg, year)) / 10) * 10);
   const fromActivity = Math.round(activityExtra(profile, currentKg) / 10) * 10;
   const base = { paceKg: live.paceKg, deficit: fromFood, fromFood, fromActivity, byDate: live.byDate };
   if (toGoKg <= 0) return { ...base, reached: true, toGoKg: 0, date: null, dateAtRisk: false, earliest: null };

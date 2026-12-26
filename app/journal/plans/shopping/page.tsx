@@ -3,7 +3,17 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useJournal } from "@/lib/journal";
-import { loadChoice, loadSwaps, swapsFor, type SwapMap } from "@/lib/plan-choice";
+import {
+  loadChoice,
+  loadMaternityChoice,
+  loadPlanKind,
+  loadSwaps,
+  maternityPlanId,
+  swapsFor,
+  type MaternityChoice,
+  type SwapMap,
+} from "@/lib/plan-choice";
+import { CUISINES, MATERNITY_DIETS, maternityDay, stageFor } from "@/lib/maternity";
 import { DIETS, nearestBand, planDay, type Band, type Diet } from "@/lib/plans";
 import { AISLES, shoppingList } from "@/lib/shopping";
 
@@ -16,6 +26,7 @@ export default function ShoppingPage() {
   const [swaps, setSwaps] = useState<SwapMap>({});
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
+  const [mat, setMat] = useState<MaternityChoice | null>(null);
 
   // The plan, swaps and ticks are remembered on this device.
   useEffect(() => {
@@ -24,16 +35,28 @@ export default function ShoppingPage() {
     if (saved.diet) setDiet(saved.diet);
     if (saved.band) setBand(saved.band);
     setSwaps(loadSwaps());
+    const kind = loadPlanKind() ?? (profile?.maternity ? "maternity" : "weightloss");
+    if (kind === "maternity") {
+      setMat({ cuisine: "western", diet: "any", stage: stageFor(profile), milk: "semi", ...loadMaternityChoice() });
+    }
     try {
       setTicked(JSON.parse(localStorage.getItem(TICKED_KEY) ?? "{}") as Record<string, boolean>);
     } catch {
       // Storage can be blocked; the list still works without remembering ticks.
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const items = useMemo(
-    () => shoppingList(Array.from({ length: 7 }, (_, day) => planDay(diet, band, day, swapsFor(swaps, diet, day)))),
-    [diet, band, swaps],
+    () =>
+      shoppingList(
+        Array.from({ length: 7 }, (_, day) =>
+          mat
+            ? maternityDay(mat.cuisine, mat.diet, mat.stage, day, swapsFor(swaps, maternityPlanId(mat.cuisine, mat.diet), day), mat.milk)
+            : planDay(diet, band, day, swapsFor(swaps, diet, day)),
+        ),
+      ),
+    [diet, band, swaps, mat],
   );
 
   if (!profile) return null;
@@ -75,7 +98,11 @@ export default function ShoppingPage() {
       </Link>
       <h1 className="mt-2 font-display text-2xl text-ink">Shopping list</h1>
       <p className="mt-1 text-muted">
-        Everything for seven days of the {dietLabel.toLowerCase()} {band.toLocaleString()} kcal plan, for one person,
+        Everything for seven days of the{" "}
+        {mat
+          ? `${(MATERNITY_DIETS.find((d) => d.id === mat.diet)?.label ?? "").toLowerCase()} ${CUISINES.find((c) => c.id === mat.cuisine)?.label} ${mat.stage === "breastfeeding" ? "breastfeeding" : "pregnancy"} plan`
+          : `${dietLabel.toLowerCase()} ${band.toLocaleString()} kcal plan`}
+        , for one person,
         including any meals you have swapped. Tick off what you already have.
       </p>
 
@@ -124,7 +151,8 @@ export default function ShoppingPage() {
       <p className="mt-6 text-sm text-muted">
         Amounts are what the recipes use, so buy the nearest pack size. Items with no amount, such as salad, vegetables
         and oil, are used in small or flexible quantities. Rice is listed by cooked weight: 100 g cooked is about 40 g
-        dry.
+        dry. Indian dishes such as dal and curries are listed by cooked weight, so you can make them with your usual
+        recipe.
       </p>
     </>
   );

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyRequest } from "@/lib/verify-token";
 import type { FoodResult } from "@/lib/types";
 import { toDatabaseTerms } from "@/lib/uk-foods";
+import { searchCofid } from "@/lib/cofid";
 
 // Energy is reported under different nutrient ids depending on the dataset.
 const ENERGY_IDS = [1008, 2047, 2048];
@@ -79,34 +80,47 @@ async function searchUsda(query: string): Promise<UsdaResult> {
   return { ok: false, busy, detail };
 }
 
-/** Food search backed by USDA FoodData Central. */
+/**
+ * Food search: the UK food tables (CoFID) first, then USDA FoodData Central
+ * for anything they do not cover. Branded products have their own search at
+ * /api/foods/brands, which runs only when the person asks for it.
+ */
 export async function GET(req: Request) {
   if (!(await verifyRequest(req))) {
     return NextResponse.json({ error: "Please sign in again." }, { status: 401 });
   }
-  const q = new URL(req.url).searchParams.get("q")?.trim() ?? "";
+  const q = new URL(req.url).searchParams.get("q")?.trim().slice(0, 80) ?? "";
   if (q.length < 2) return NextResponse.json({ foods: [] });
 
+  const uk = searchCofid(q);
+  // When the UK tables already have answers, don't keep the person waiting on a slow USDA reply.
+  const usda = uk.length
+    ? await Promise.race([usdaFoods(q), new Promise<{ ok: true; foods: FoodResult[] }>((r) => setTimeout(() => r({ ok: true, foods: [] }), 5_000))])
+    : await usdaFoods(q);
+  if (!usda.ok && !uk.length) {
+    return NextResponse.json({ error: usda.error }, { status: 502 });
+  }
+  return NextResponse.json({ foods: [...uk, ...(usda.ok ? usda.foods : [])] });
+}
+
+async function usdaFoods(q: string): Promise<{ ok: true; foods: FoodResult[] } | { ok: false; error: string }> {
   const key = q.toLowerCase();
   const hit = cache.get(key);
-  if (hit && hit.expires > Date.now()) return NextResponse.json({ foods: hit.foods });
+  if (hit && hit.expires > Date.now()) return { ok: true, foods: hit.foods };
 
-  const result = await searchUsda(toDatabaseTerms(q.slice(0, 80)));
+  const result = await searchUsda(toDatabaseTerms(q));
   if (!result.ok) {
     console.error(`USDA food search failed for "${q}":`, result.detail);
-    return NextResponse.json(
-      {
-        error: result.busy
-          ? "The food database is busy. Try again in a minute, or add the food another way."
-          : "The food database isn't answering just now. Try again in a moment, or use Describe or Manual instead.",
-      },
-      { status: 502 },
-    );
+    return {
+      ok: false,
+      error: result.busy
+        ? "The food database is busy. Try again in a minute, or add the food another way."
+        : "The food database isn't answering just now. Try again in a moment, or use Describe or Manual instead.",
+    };
   }
 
-  const data = result.data;
   const foods: FoodResult[] = [];
-  for (const f of data.foods ?? []) {
+  for (const f of result.data.foods ?? []) {
     const kcal = kcalPer100g(f);
     if (kcal === null) continue;
     const measures = (f.foodMeasures ?? [])
@@ -122,9 +136,11 @@ export async function GET(req: Request) {
       carbsPer100g: gramsPer100g(f, 1005),
       fatPer100g: gramsPer100g(f, 1004),
       measures,
+      origin: "usda",
+      ref: String(f.fdcId),
     });
   }
   if (cache.size > 2000) cache.clear();
   cache.set(key, { expires: Date.now() + CACHE_MS, foods });
-  return NextResponse.json({ foods });
+  return { ok: true, foods };
 }

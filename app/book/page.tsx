@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import LearnChrome from "@/app/learn/chrome";
-import { BOOK_TRIAL_DAYS, GUARANTEE_DAYS, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
+import { launchOfferLive } from "@/lib/membership";
+import { BOOK_TRIAL_DAYS, GUARANTEE_DAYS, LAUNCH_OFFER_LINE, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
 import ClaimOffer from "./claim";
 
 export const metadata: Metadata = {
@@ -15,6 +16,9 @@ const WHAT: string[] = [
   "Meal plans with shopping lists, and an exercise plan for your age",
   "Short videos for the topics in the book's guide",
 ];
+
+// Built again every hour, so the January launch offer appears and goes on its own.
+export const revalidate = 3600;
 
 /** Landing page for the QR code on the back of the paperback. */
 export default function BookOfferPage() {
@@ -43,6 +47,7 @@ export default function BookOfferPage() {
           After the trial, membership is {monthly?.price} {monthly?.per} or {yearly?.price} {yearly?.per}. Cancel any time before
           the trial ends and you pay nothing.
         </li>
+        {launchOfferLive() ? <li>{LAUNCH_OFFER_LINE}</li> : null}
         <li>{GUARANTEE_DAYS}-day money-back guarantee on your first payment.</li>
         <li>The free trial is offered once per person. If you have already had one, the offer cannot be added again.</li>
         <li>Memberships are started on this website, not in the iPhone or Android app. Once you have an account, sign in to the phone app with the same email.</li>

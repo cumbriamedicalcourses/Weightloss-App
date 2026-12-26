@@ -1,9 +1,11 @@
 "use client";
 
+import SourcesLink from "@/components/sources-link";
 import { useState, type FormEvent } from "react";
 import { useJournal } from "@/lib/journal";
 import { store } from "@/lib/store";
 import { dayKey, parseDay } from "@/lib/dates";
+import { isBreastfeeding, isPregnant } from "@/lib/maternity";
 import { FAST_CHART_DAYS, FAST_GOAL_MAX, FAST_GOAL_MIN, PATTERNS, fastingSummary, parseHours, patternLabel } from "@/lib/fasting";
 
 const hoursText = (h: number) => `${h} ${h === 1 ? "hour" : "hours"}`;
@@ -15,7 +17,8 @@ export function FastingToday({ date }: { date: string }) {
   const [value, setValue] = useState("");
   const [error, setError] = useState("");
   const goal = profile?.fasting?.goalHours;
-  if (!profile || !goal) return null;
+  // Fasting is not advised in pregnancy or while breastfeeding, so the record steps aside.
+  if (!profile || !goal || isPregnant(profile) || isBreastfeeding(profile)) return null;
 
   const hours = profile.fasting?.log?.[date];
   const has = typeof hours === "number";
@@ -106,7 +109,7 @@ export function FastingProgress() {
   const [own, setOwn] = useState("");
   const [error, setError] = useState("");
   const [stopping, setStopping] = useState(false);
-  if (!profile) return null;
+  if (!profile || isPregnant(profile) || isBreastfeeding(profile)) return null;
 
   const today = dayKey();
   const summary = fastingSummary(profile, today);
@@ -171,6 +174,7 @@ export function FastingProgress() {
             Start a fasting record
           </button>
         )}
+        <SourcesLink anchor="fasting" className="mt-1">Fasting: what the research says, with sources</SourcesLink>
       </section>
     );
   }
@@ -241,6 +245,7 @@ export function FastingProgress() {
           I no longer fast
         </button>
       )}
+      <SourcesLink anchor="fasting" className="mt-1">Fasting: what the research says, with sources</SourcesLink>
     </section>
   );
 }

@@ -7,6 +7,7 @@ export const AISLES = [
   "Bread, grains and cereals",
   "Tins, pulses, nuts and seeds",
   "Store cupboard",
+  "Dishes to cook (cooked weight)",
 ] as const;
 export type Aisle = (typeof AISLES)[number];
 
@@ -17,11 +18,43 @@ export interface ShoppingItem {
   amount: string;
 }
 
-const [VEG, MEAT, DAIRY, GRAIN, TINS, CUPBOARD] = AISLES;
+const [VEG, MEAT, DAIRY, GRAIN, TINS, CUPBOARD, COOK] = AISLES;
 
 // First match wins, so the more specific wording comes first.
 // An optional fourth value names what is being counted, e.g. slices.
 const RULES: [RegExp, string, Aisle, string?][] = [
+  // Indian dishes in the pregnancy and breastfeeding plans. Cooked dishes are
+  // listed by cooked weight, as the plan gives them, so a household can scale
+  // its own recipe; the raw ingredients follow.
+  [/biryani/, "Chicken biryani", COOK],
+  [/white fish curry/, "White fish curry", COOK],
+  [/chickpea dal/, "Chana dal with spinach", COOK],
+  [/chickpea curry/, "Chickpea curry", COOK],
+  [/moong and masoor dal/, "Moong and masoor dal", COOK],
+  [/masoor dal/, "Masoor dal", COOK],
+  [/rajma/, "Rajma", COOK],
+  [/khichdi/, "Khichdi", COOK],
+  [/sambar/, "Sambar", COOK],
+  [/vegetable pulao/, "Vegetable pulao", COOK],
+  [/vegetable curry/, "Vegetable curry", COOK],
+  [/aloo gobi/, "Aloo gobi", COOK],
+  [/bhindi/, "Bhindi bhaji", COOK],
+  [/spinach bhaji/, "Spinach bhaji", COOK],
+  [/lamb mince/, "Lean lamb mince", MEAT],
+  [/eggs in curry sauce/, "Eggs", DAIRY],
+  [/raita|plain yoghurt/, "Plain yoghurt (also for raita)", DAIRY],
+  [/greek-style yoghurt/, "Plain Greek-style yoghurt", DAIRY],
+  [/whole milk/, "Whole milk", DAIRY],
+  [/chapati/, "Chapatis (or wholemeal chapati flour)", GRAIN, "chapatis"],
+  [/paratha/, "Parathas", GRAIN],
+  [/semolina/, "Semolina", GRAIN],
+  [/gram flour/, "Gram flour (besan)", GRAIN],
+  [/broken wheat/, "Broken wheat (daliya)", GRAIN],
+  [/split mung dal/, "Split mung dal (dry)", TINS],
+  [/chilli/, "Green chillies", VEG],
+  [/onion/, "Onions", VEG],
+  [/^spinach$|\d g spinach|^spinach/, "Spinach", VEG],
+  [/^orange$|^oranges?$/, "Oranges", VEG],
   [/spinach sauce/, "Chopped tomatoes and spinach", VEG],
   [/tomato sauce/, "Tomato pasta sauce or chopped tomatoes", CUPBOARD],
   [/three bean salad/, "Three bean salad", TINS],
@@ -123,7 +156,7 @@ const RULES: [RegExp, string, Aisle, string?][] = [
   [/nuts/, "Unsalted mixed nuts", TINS],
   [/tomato/, "Tomatoes", VEG],
 
-  [/oil/, "Olive oil", CUPBOARD],
+  [/\boil\b/, "Olive oil", CUPBOARD],
   [/honey/, "Honey", CUPBOARD],
   [/vegan mayonnaise/, "Vegan mayonnaise", CUPBOARD],
   [/mayonnaise/, "Light mayonnaise", CUPBOARD],
@@ -186,7 +219,8 @@ export function shoppingList(days: PlanMeal[][]): ShoppingItem[] {
       for (const dish of meal.items) {
         for (const raw of dish.portion.split(/,\s*/)) {
           const { text, qty, unit } = parse(raw);
-          if (text === "cooked weight") continue;
+          if (text === "cooked weight" || text === "cooked through") continue;
+          if (/ in curry sauce/.test(text)) add("Curry sauce for eggs", COOK);
           if (/ and spices$/.test(text)) add("Tikka or curry spices and plain yoghurt", CUPBOARD);
           // "tomatoes and peppers" is two things to buy; "nuts and raisins" is one.
           const pieces = qty === null && !/sauce$/.test(text) ? text.split(" and ") : [text];
@@ -197,7 +231,9 @@ export function shoppingList(days: PlanMeal[][]): ShoppingItem[] {
               : add(piece.charAt(0).toUpperCase() + piece.slice(1), CUPBOARD);
             // Spoonfuls of oil or honey are not worth adding up.
             if (qty === null || unit === "tsp" || unit === "tbsp") continue;
-            if (unit === "g") t.g += qty;
+            // Milk is weighed in the plans; a gram of milk is about a millilitre.
+            if (unit === "g" && /milk$/.test(rule?.[1] ?? "")) t.ml += qty;
+            else if (unit === "g") t.g += qty;
             else if (unit === "ml") t.ml += qty;
             else t.count += qty;
           }

@@ -7,7 +7,7 @@ import { Icon } from "@/components/icons";
 export const metadata: Metadata = {
   title: "Learn",
   description:
-    "Short, practical guides to losing weight: how it works, setting a goal, plateaus, keeping weight off, coming off injections, strength exercise, emotional eating, sleep and your health.",
+    "Short, practical guides to losing weight: how it works, setting a goal, plateaus, keeping weight off, strength exercise, emotional eating, sleep and your health.",
 };
 
 export default function LearnPage() {

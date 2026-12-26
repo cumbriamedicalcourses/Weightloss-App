@@ -1,23 +1,27 @@
 import { isOlder, weeklyExtraKcal } from "./exercise-plan";
-import type { ActivityLevel, Profile, WeightUnit } from "./types";
+import { BREASTFEEDING_EXTRA, BREASTFEEDING_FLOOR, allowedPace, isBreastfeeding, isPregnant, pregnancyTarget } from "./maternity";
+import type { Profile, WeightUnit } from "./types";
 
 export const KG_PER_LB = 0.45359237;
 /** Approximate energy in one kilogram of body fat. */
 const KCAL_PER_KG = 7700;
 
-const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
-  sedentary: 1.2,
-  light: 1.375,
-  moderate: 1.55,
-  active: 1.725,
-};
+/**
+ * Daily living on top of energy at rest: digestion, sitting, standing and
+ * light housework. Everyone starts from the "mostly sitting" factor, and the
+ * steps and exercise they record are added to each day's food target, so
+ * activity is counted from what people actually do rather than a level they
+ * pick (Rahil's decision, 23 Dec 2026).
+ */
+export const DAILY_LIVING_FACTOR = 1.2;
+/**
+ * For people whose job is physically active (lifting, carrying, building,
+ * care or warehouse work), whose effort does not show up as steps. This is
+ * the standard "lightly active" factor.
+ */
+export const ACTIVE_JOB_FACTOR = 1.375;
 
-export const ACTIVITY_LABEL: Record<ActivityLevel, string> = {
-  sedentary: "Mostly sitting",
-  light: "Lightly active",
-  moderate: "Moderately active",
-  active: "Very active",
-};
+export const activityFactor = (p: Pick<Profile, "activeJob">) => (p.activeJob ? ACTIVE_JOB_FACTOR : DAILY_LIVING_FACTOR);
 
 /** Basal metabolic rate, Mifflin-St Jeor equation. */
 export function bmr(p: Pick<Profile, "sex" | "birthYear" | "heightCm">, weightKg: number, year: number) {
@@ -26,9 +30,9 @@ export function bmr(p: Pick<Profile, "sex" | "birthYear" | "heightCm">, weightKg
   return p.sex === "male" ? base + 5 : base - 161;
 }
 
-/** Calories burned in a typical day before logged exercise. */
+/** Calories burned in a typical day before steps and logged exercise. */
 export function maintenance(p: Profile, weightKg: number, year: number) {
-  return bmr(p, weightKg, year) * ACTIVITY_FACTOR[p.activity];
+  return bmr(p, weightKg, year) * activityFactor(p);
 }
 
 /** The lowest target we will suggest without medical supervision. */
@@ -38,18 +42,30 @@ export function safeFloor(sex: Profile["sex"]) {
 
 /**
  * Roughly what the exercise plan burns a day, averaged over the week. It is
- * purely extra: the food target does not move because of it.
+ * not part of the planned gap: exercise that is logged is added to that
+ * day's food target instead.
  */
 export function activityExtra(p: Profile, weightKg: number) {
   return Math.max(0, weeklyExtraKcal(p.exerciseLevel, weightKg, isOlder(p.birthYear, new Date().getFullYear())) / 7);
 }
 
-/** Calories to eat in a day. Food alone carries the planned gap; exercise is never added back. */
+/**
+ * The base calories to eat in a day, before steps and logged exercise are
+ * added for that day (see dayBonus in deficit.ts). Food alone carries the
+ * planned gap.
+ * While pregnant there is no gap at all: the target is the healthy eating plan's
+ * 2,000 kcal (2,200 in the last 3 months). While breastfeeding the extra 330 kcal
+ * is added, any loss is gentle and starts 6 weeks after the birth, and the
+ * target never goes below 1,800.
+ */
 export function dailyTarget(p: Profile, weightKg: number, year: number) {
-  if (p.customTarget && p.customTarget > 0) return Math.round(p.customTarget);
-  const deficit = (p.pacePerWeekKg * KCAL_PER_KG) / 7;
-  const target = maintenance(p, weightKg, year) - deficit;
-  return Math.round(Math.max(target, safeFloor(p.sex)) / 10) * 10;
+  if (isPregnant(p)) return pregnancyTarget(p);
+  const nursing = isBreastfeeding(p);
+  const floor = nursing ? BREASTFEEDING_FLOOR : safeFloor(p.sex);
+  if (p.customTarget && p.customTarget > 0) return Math.round(nursing ? Math.max(p.customTarget, floor) : p.customTarget);
+  const deficit = (allowedPace(p, p.pacePerWeekKg) * KCAL_PER_KG) / 7;
+  const target = maintenance(p, weightKg, year) + (nursing ? BREASTFEEDING_EXTRA : 0) - deficit;
+  return Math.round(Math.max(target, floor) / 10) * 10;
 }
 
 /** The fastest loss the journal will plan for, in kg a week. */

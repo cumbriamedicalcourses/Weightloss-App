@@ -101,6 +101,11 @@ export default function InjectionsPage() {
         </section>
       ) : null}
 
+      <Link href="/journal/learn/coming-off-injections" className="card mt-4 block p-5 transition hover:border-leaf">
+        <span className="block font-semibold text-ink">Read: coming off weight-loss injections</span>
+        <span className="mt-1 block text-sm text-muted">Why weight often returns after stopping, and the habits that help.</span>
+      </Link>
+
       <p className="mt-5 text-sm text-muted">
         This is a record only. For anything about your dose, a missed injection or side effects, follow the leaflet that
         came with your medicine or ask your prescriber or pharmacist.

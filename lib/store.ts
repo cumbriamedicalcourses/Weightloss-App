@@ -16,7 +16,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { firebaseEnabled, firestore } from "./firebase";
-import type { Challenge, ChallengeFeeling, Entry, Favourite, Injection, Measurement, NewEntry, Profile, SavedMeal, WeightLog } from "./types";
+import type { Challenge, ChallengeFeeling, Entry, Favourite, Injection, Measurement, MyFood, NewEntry, Profile, SavedMeal, WeightLog } from "./types";
 
 type Unsub = () => void;
 
@@ -27,6 +27,7 @@ export interface Store {
   saveProfile(uid: string, p: Profile): Promise<void>;
   setFavourites(uid: string, list: Favourite[]): Promise<void>;
   setSavedMeals(uid: string, list: SavedMeal[]): Promise<void>;
+  setMyFoods(uid: string, list: MyFood[]): Promise<void>;
   /** Sets the number of glasses of water for a day. */
   setWater(uid: string, date: string, glasses: number): Promise<void>;
   /** Sets the step count for a day, or removes that day when given null. */
@@ -82,6 +83,7 @@ const firestoreStore: Store = {
     const fields = { ...p };
     delete fields.favourites;
     delete fields.savedMeals;
+    delete fields.myFoods;
     delete fields.water;
     delete fields.measurements;
     delete fields.glp1;
@@ -97,6 +99,9 @@ const firestoreStore: Store = {
   async setSavedMeals(uid, list) {
     const savedMeals = list.map((m) => ({ ...m, items: m.items.map(clean) }));
     void setDoc(doc(firestore(), "users", uid), { savedMeals }, { merge: true });
+  },
+  async setMyFoods(uid, list) {
+    void setDoc(doc(firestore(), "users", uid), { myFoods: list.map(clean) }, { merge: true });
   },
   async setWater(uid, date, glasses) {
     void setDoc(doc(firestore(), "users", uid), { water: { [date]: glasses } }, { merge: true });
@@ -243,7 +248,7 @@ function watch(run: () => void): Unsub {
 const localStore: Store = {
   watchProfile: (uid, cb) => watch(() => cb(read(uid).profile)),
   async saveProfile(uid, p) {
-    write(uid, (d) => void (d.profile = { ...p, favourites: d.profile?.favourites, savedMeals: d.profile?.savedMeals, water: d.profile?.water, measurements: d.profile?.measurements, glp1: d.profile?.glp1, steps: d.profile?.steps, stepGoal: d.profile?.stepGoal, fasting: d.profile?.fasting, challenge: d.profile?.challenge }));
+    write(uid, (d) => void (d.profile = { ...p, favourites: d.profile?.favourites, savedMeals: d.profile?.savedMeals, myFoods: d.profile?.myFoods, water: d.profile?.water, measurements: d.profile?.measurements, glp1: d.profile?.glp1, steps: d.profile?.steps, stepGoal: d.profile?.stepGoal, fasting: d.profile?.fasting, challenge: d.profile?.challenge }));
   },
   async setFavourites(uid, list) {
     write(uid, (d) => {
@@ -253,6 +258,11 @@ const localStore: Store = {
   async setSavedMeals(uid, list) {
     write(uid, (d) => {
       if (d.profile) d.profile.savedMeals = list;
+    });
+  },
+  async setMyFoods(uid, list) {
+    write(uid, (d) => {
+      if (d.profile) d.profile.myFoods = list;
     });
   },
   async setWater(uid, date, glasses) {

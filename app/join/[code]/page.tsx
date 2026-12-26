@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LearnChrome from "@/app/learn/chrome";
-import { FRIEND_TRIAL_DAYS, GUARANTEE_DAYS, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
+import { launchOfferLive } from "@/lib/membership";
+import { FRIEND_TRIAL_DAYS, GUARANTEE_DAYS, LAUNCH_OFFER_LINE, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
 import { referrerOf } from "@/lib/referrals";
 import ClaimInvite from "./claim";
 
@@ -64,6 +65,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[code]">) {
           After the trial, membership is {monthly?.price} {monthly?.per} or {yearly?.price} {yearly?.per}. Cancel any time before
           the trial ends and you pay nothing.
         </li>
+        {launchOfferLive() ? <li>{LAUNCH_OFFER_LINE}</li> : null}
         <li>{GUARANTEE_DAYS}-day money-back guarantee on your first payment.</li>
         <li>The free trial is offered once per person. If you have already had one, the invite cannot be added.</li>
         <li>Memberships are started on this website, not in the iPhone or Android app. Once you have an account, sign in to the phone app with the same email.</li>
