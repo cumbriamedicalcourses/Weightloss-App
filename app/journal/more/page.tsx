@@ -29,7 +29,8 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: "Food",
     items: [
-      { href: "/journal/plans", label: "Meal plans", detail: "Daily menus with swaps", icon: "plans", words: "menu recipes diet breakfast lunch dinner pregnancy breastfeeding" },
+      { href: "/journal/plans", label: "Meal plans", detail: "Daily menus with swaps", icon: "plans", words: "menu diet breakfast lunch dinner pregnancy breastfeeding" },
+      { href: "/journal/recipes", label: "Recipes", detail: "Search our recipes, with calories", icon: "breakfast", words: "recipe cook cooking method ingredients vegetarian vegan indian curry dal high protein" },
       { href: "/journal/eating-out", label: "Eating out and takeaways", detail: "Lighter choices at restaurants", icon: "dinner", words: "restaurant takeaway indian chinese pizza" },
       { href: "/journal/plans/shopping", label: "Shopping list", detail: "Everything for your meal plan", icon: "cart", words: "shop groceries supermarket" },
     ],
