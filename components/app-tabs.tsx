@@ -31,7 +31,7 @@ const LEFT: Tab[] = [
     href: "/journal/plans",
     label: "Food",
     icon: "plans",
-    match: (p) => p.startsWith("/journal/plans") || p === "/journal/eating-out",
+    match: (p) => p.startsWith("/journal/plans") || p === "/journal/eating-out" || p.startsWith("/journal/recipes"),
   },
 ];
 const RIGHT: Tab[] = [

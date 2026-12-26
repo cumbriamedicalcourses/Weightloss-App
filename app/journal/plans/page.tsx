@@ -41,6 +41,7 @@ import {
   type MainMeal,
   type PlanMeal,
 } from "@/lib/plans";
+import { recipeForDish } from "@/lib/recipes";
 import { store } from "@/lib/store";
 import type { Meal } from "@/lib/types";
 
@@ -246,7 +247,15 @@ export default function PlansPage() {
         Not keen on a dish? Tap “Swap” to pick another.
       </p>
 
-      <Link href="/journal/eating-out" className="card mt-4 flex items-center justify-between gap-3 p-4 transition hover:border-leaf">
+      <Link href="/journal/recipes" className="card mt-4 flex items-center justify-between gap-3 p-4 transition hover:border-leaf">
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold text-ink">Recipes</span>
+          <span className="block text-sm text-muted">Search every dish in our plans, with how to make it and its calories</span>
+        </span>
+        <span aria-hidden className="text-xl text-leaf">›</span>
+      </Link>
+
+      <Link href="/journal/eating-out" className="card mt-3 flex items-center justify-between gap-3 p-4 transition hover:border-leaf">
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-ink">Eating out or having a takeaway?</span>
           <span className="block text-sm text-muted">Calories and lighter swaps for curry, Chinese, fish and chips, pub meals and more</span>
@@ -354,6 +363,11 @@ export default function PlansPage() {
                       </div>
                       {main && !done ? (
                         <div className="mt-1 flex gap-4">
+                          {recipeForDish(i.name) ? (
+                            <Link href={`/journal/recipes/${recipeForDish(i.name)!.id}`} className="inline-flex min-h-9 items-center text-sm font-semibold text-leaf hover:underline">
+                              Recipe
+                            </Link>
+                          ) : null}
                           <button
                             type="button"
                             className="min-h-9 text-sm font-semibold text-leaf hover:underline"
