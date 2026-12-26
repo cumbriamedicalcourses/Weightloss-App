@@ -33,6 +33,7 @@ const BODY: Block[] = [
     "Reminder emails are sent only if you switch them on in your Profile, to the email address you signed in with, from our own mailbox at Hostinger. Every email has a link to stop them.",
     "Bunny.net plays our own videos, such as the Learn videos and the app tour. It receives the usual details any website gets when a video plays, such as your IP address, but nothing from your journal.",
     "YouTube plays the free videos on our Videos page. Their preview pictures load from YouTube when you open that page. The video player loads from YouTube's privacy-enhanced service only when you press play, and YouTube may then set cookies under Google's privacy policy.",
+    "If you use the microphone button to say what you ate, your browser turns your speech into text using its own speech service (for example Google in Chrome, or Apple in Safari). We receive only the text, and the recording is not sent to us.",
     "Open Food Facts provides the barcode lookup and the shop brand search. Only the barcode number or the words you search for are sent. The camera picture used to read the barcode stays on your device.",
   ] },
   { h: "What is kept on your device" },
