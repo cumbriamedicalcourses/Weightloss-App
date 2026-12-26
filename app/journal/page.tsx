@@ -498,7 +498,7 @@ export default function TodayPage() {
           <section key={meal} className="mt-6">
             <div className="flex items-baseline justify-between">
               <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted">
-                <span className="flex size-7 items-center justify-center rounded-lg bg-leaf-soft text-leaf">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-card text-leaf">
                   <Icon name={MEAL_ICON[meal]} className="size-4" />
                 </span>
                 {MEAL_LABEL[meal]}
@@ -527,7 +527,7 @@ export default function TodayPage() {
         <section className="mt-6">
           <div className="flex items-baseline justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-muted">
-              <span className="flex size-7 items-center justify-center rounded-lg bg-leaf-soft text-leaf">
+              <span className="flex size-7 items-center justify-center rounded-lg bg-card text-leaf">
                 <Icon name="exercise" className="size-4" />
               </span>
               Exercise

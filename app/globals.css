@@ -1,10 +1,13 @@
 @import "tailwindcss";
 
 @theme {
+  /* Page background: a vibrant sky blue. Cards stay white. */
+  --color-page: #a5d1fc;
+  /* Pale blue for panels inside sheets and cards. */
   --color-paper: #eaf4fb;
   --color-card: #ffffff;
   --color-ink: #12283a;
-  --color-muted: #4d6377;
+  --color-muted: #34506a;
   --color-line: #c5dcee;
   --color-leaf: #17568f;
   --color-leaf-dark: #0f4373;
@@ -16,7 +19,7 @@
 }
 
 html {
-  background: var(--color-paper);
+  background: var(--color-page);
   color: var(--color-ink);
   -webkit-text-size-adjust: 100%;
 }
@@ -84,7 +87,7 @@ dialog.sheet::backdrop {
   position: fixed;
   inset: 0 0 auto 0;
   height: env(safe-area-inset-top);
-  background: var(--color-paper, #eaf4fb);
+  background: var(--color-page, #a5d1fc);
   z-index: 50;
   pointer-events: none;
 }
