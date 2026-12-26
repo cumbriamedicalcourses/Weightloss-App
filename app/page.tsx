@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FACEBOOK_GROUP } from "@/lib/challenge";
 import { FACEBOOK_PAGE, ORGANIZATION_JSON_LD, YOUTUBE_CHANNEL } from "@/lib/social";
 import { Icon, type IconName } from "@/components/icons";
-import { GUARANTEE_DAYS, LAUNCH_OFFER_LINE, TRIAL_DAYS, plansFor } from "@/lib/membership-shared";
+import { BOOK_TRIAL_DAYS, GUARANTEE_DAYS, LAUNCH_OFFER_LINE, TRIAL_DAYS, plansFor } from "@/lib/membership-shared";
 import { launchOfferLive } from "@/lib/membership";
 import { Logo } from "@/components/logo";
 import { AppTourPlayer } from "@/components/app-tour";
@@ -35,6 +35,35 @@ const features: { icon: IconName; title: string; body: string }[] = [
   { icon: "video", title: "Video library", body: "20 narrated lessons for members, plus free guides and quick tips." },
   { icon: "progress", title: "Progress and streaks", body: "Weight trend, measurements and milestones." },
   { icon: "report", title: "GP report", body: "A tidy summary to take to your appointment." },
+];
+
+/** "Why choose us": each point is something the app does today. No other apps are named. */
+const reasons: { icon: IconName; title: string; body: string }[] = [
+  {
+    icon: "check",
+    title: "Everything in one membership",
+    body: "Meal plans, the coach, the video lessons, the barcode scanner and every other feature come with the one membership. There is no higher tier to pay for later.",
+  },
+  {
+    icon: "report",
+    title: "A report to take to your GP",
+    body: "Turn your journal into a one-page summary of your weight, waist, eating and activity. Print it or save it as a PDF before your appointment.",
+  },
+  {
+    icon: "breakfast",
+    title: "Western and Indian meals",
+    body: "Alongside everyday British dishes, every meal plan includes Indian dishes such as chicken, paneer or tofu tikka and chickpea curry, each with a recipe. There is a guide for curry houses and Chinese takeaways too.",
+  },
+  {
+    icon: "search",
+    title: "Calories from UK food tables",
+    body: "Meal plan figures are worked out from McCance and Widdowson's UK food composition tables, and food search shows UK foods first. Health figures in the app link to their sources.",
+  },
+  {
+    icon: "learn",
+    title: "A paperback to go with the app",
+    body: `Weight Loss Journal, the paperback, gives you pages to write in by hand. Book owners get a ${BOOK_TRIAL_DAYS}-day free trial of the app.`,
+  },
 ];
 
 /** The front cover of the paperback. */
@@ -212,6 +241,31 @@ export default function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="mx-auto w-full max-w-5xl px-5 pt-16" aria-labelledby="why">
+          <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-clay">Why choose us</p>
+              <h2 id="why" className="mt-3 font-display text-3xl text-ink">Made for the way you live</h2>
+              <p className="mt-3 leading-relaxed text-muted">
+                What you get with My Weight Loss Journal.
+              </p>
+            </div>
+            <ul className="divide-y divide-line">
+              {reasons.map((r) => (
+                <li key={r.title} className="flex gap-4 py-4 first:pt-0">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-clay-soft text-clay">
+                    <Icon name={r.icon} />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold text-ink">{r.title}</h3>
+                    <p className="mt-1 leading-relaxed text-muted">{r.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section className="mx-auto w-full max-w-5xl px-5 py-16">
