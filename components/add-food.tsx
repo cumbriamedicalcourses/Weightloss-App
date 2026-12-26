@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import VoiceButton, { useVoiceSupport } from "@/components/voice-button";
 import { useAuth } from "@/lib/auth";
 import { useJournal } from "@/lib/journal";
 import { store } from "@/lib/store";
@@ -630,6 +631,7 @@ function PhotoTab({
   const [error, setError] = useState("");
   const [result, setResult] = useState<EstimateResult | null>(null);
   const [items, setItems] = useState<(EstimateItem & { key: number })[]>([]);
+  const voice = useVoiceSupport();
 
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
@@ -681,7 +683,10 @@ function PhotoTab({
       {!result && mode === "describe" ? (
         <form onSubmit={describe} className="space-y-4">
           <div>
-            <label className="label" htmlFor="describe-text">What did you have?</label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="label" htmlFor="describe-text">What did you have?</label>
+              {voice === "yes" ? <VoiceButton value={text} onChange={setText} max={600} onError={setError} /> : null}
+            </div>
             <textarea
               id="describe-text"
               className="field min-h-28"
@@ -694,7 +699,10 @@ function PhotoTab({
           <button className="btn w-full" disabled={busy || text.trim().length < 3}>
             {busy ? "Working it out…" : "Work out the calories"}
           </button>
-          <p className="text-sm text-muted">Include amounts if you know them. You can check and change every line before saving.</p>
+          <p className="text-sm text-muted">
+            Include amounts if you know them. You can check and change every line before saving.
+            {voice === "app" || voice === "no" ? " To speak instead of typing, tap the microphone on your keyboard." : null}
+          </p>
         </form>
       ) : null}
 
