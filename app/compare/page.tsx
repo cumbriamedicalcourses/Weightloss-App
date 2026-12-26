@@ -3,7 +3,8 @@ import Link from "next/link";
 import LearnChrome from "@/app/learn/chrome";
 import { Icon } from "@/components/icons";
 import { CONTACT_EMAIL } from "@/components/legal-page";
-import { GUARANTEE_DAYS, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
+import { GUARANTEE_DAYS, LAUNCH_OFFER_LINE, PLANS, TRIAL_DAYS } from "@/lib/membership-shared";
+import { launchOfferLive } from "@/lib/membership";
 
 /**
  * Comparison with other weight-loss apps sold in the UK.
@@ -20,7 +21,10 @@ export const metadata: Metadata = {
     "A side-by-side look at the features and prices of My Weight Loss Journal, MyFitnessPal, Lose It!, Nutracheck, Noom and WeightWatchers in the UK, with sources.",
 };
 
-const CHECKED = "8 December 2026";
+const CHECKED = "26 December 2026";
+
+// Built again every hour, so the launch offer line appears and goes on its own.
+export const revalidate = 3600;
 
 type Mark = "yes" | "paid" | "no";
 interface Cell {
@@ -43,8 +47,8 @@ const TEXT_ROWS: { label: string; cells: string[] }[] = [
       "Free version. Premium listed at £15.99 a month or £64.99 a year (lower offer prices also listed)",
       "Free version. Premium listed at several prices, from £9.99 to £75.99",
       "Free Lite version with daily limits. Paid plans listed from £3.99 to £6.99 a month, or £23.99 to £34.99 a year",
-      "Price shown after an online quiz, depending on plan length",
-      "From £10 a month (Core) or £14 a month (Core+), on a 12-month plan",
+      "Price shown after an online quiz. The UK App Store lists plans from £40.99 to £189.99",
+      "From £6 a month (Core) or £8.40 a month (Core+) on a 12-month plan, during a current offer",
     ],
   },
   {
@@ -55,7 +59,7 @@ const TEXT_ROWS: { label: string; cells: string[] }[] = [
       "Free and Premium",
       "Lite (free) and paid",
       "Programme, with optional 1:1 coaching",
-      "Core, Core+ and GLP-1 Companion",
+      "Core, Core+ and other programmes",
     ],
   },
 ];
@@ -69,12 +73,13 @@ const FEATURE_ROWS: { label: string; cells: Cell[] }[] = [
   { label: "Companion paperback journal", cells: [Y, N, N, N, N, N] },
   { label: "Report to take to your GP", cells: [Y, N, N, N, N, N] },
   { label: "Food diary with barcode scanner", cells: [Y, P("Premium"), P("Premium"), Y, Y, Y] },
-  { label: "Photo food logging", cells: [Y, P("Premium"), P("Premium"), Y, Y, N] },
+  { label: "Photo food logging", cells: [Y, P("Premium"), P("Premium"), Y, Y, Y] },
   { label: "Meal plans", cells: [{ mark: "yes", note: "12 plans with a shopping list" }, P("Premium+"), P("Premium"), N, Y, N] },
+  { label: "Pregnancy or breastfeeding support", cells: [{ mark: "yes", note: "Meal plans that follow NHS advice" }, N, N, N, N, { mark: "yes", note: "Breastfeeding programme" }] },
   { label: "Coaching or coach chat", cells: [{ mark: "yes", note: "AI coach chat" }, P("AI Coach, Premium"), N, N, { mark: "yes", note: "1:1 coaching optional" }, P("Core+")] },
-  { label: "Lessons, articles or videos", cells: [{ mark: "yes", note: "20 articles, each with a video" }, N, N, N, { mark: "yes", note: "Daily lessons" }, { mark: "yes", note: "Fitness content, workshops" }] },
-  { label: "Steps or activity from your phone or watch", cells: [Y, Y, P("Premium"), Y, Y, Y] },
-  { label: "Fasting tracker", cells: [Y, P("Premium"), P("Premium"), Y, N, N] },
+  { label: "Lessons, articles or videos", cells: [{ mark: "yes", note: "Learn articles and videos" }, N, N, N, { mark: "yes", note: "Daily lessons" }, { mark: "yes", note: "Fitness content, workshops" }] },
+  { label: "Steps or activity tracking", cells: [{ mark: "yes", note: "Typed in for now. Automatic in our phone apps, coming soon" }, Y, P("Premium"), Y, Y, Y] },
+  { label: "Fasting tracker", cells: [Y, P("Premium"), P("Premium"), Y, Y, N] },
   { label: "Community or challenges", cells: [{ mark: "yes", note: "90-day habit challenge and Facebook group" }, Y, Y, Y, Y, Y] },
 ];
 
@@ -90,9 +95,10 @@ const SOURCES: Source[] = [
   { app: "MyFitnessPal", text: "Premium+ page (meal planner, available in the UK)", href: "https://www.myfitnesspal.com/premium-plus" },
   { app: "Lose It!", text: "UK App Store page (prices and Premium features)", href: "https://apps.apple.com/gb/app/lose-it-calorie-counter/id297368629" },
   { app: "Nutracheck", text: "UK App Store page (prices, features and Lite version)", href: "https://apps.apple.com/gb/app/calorie-counter/id444924121" },
-  { app: "Noom", text: "App Store page (features)", href: "https://apps.apple.com/gb/app/noom-weight-loss-food-tracker/id634598719" },
+  { app: "Noom", text: "UK App Store page (prices and features)", href: "https://apps.apple.com/gb/app/noom-weight-loss-food-tracker/id634598719" },
   { app: "Noom", text: "Help page on the barcode scanner", href: "https://www.noom.com/support/faqs/using-the-app/logging-and-tracking/food-and-water/2025/10/how-to-search-for-foods-or-use-the-barcode-scanner/" },
   { app: "WeightWatchers", text: "UK plans page (prices and plan features)", href: "https://www.weightwatchers.com/uk/plans" },
+  { app: "WeightWatchers", text: "UK Food Scanner page (photo food logging)", href: "https://www.weightwatchers.com/uk/blog/app-features/weightwatchers-food-scanner" },
   { app: "WeightWatchers", text: "UK app guide (barcode scanner, activity sync, community)", href: "https://www.weightwatchers.com/uk/blog/weight-loss/13-things-you-didnt-know-weightwatchersr-app-could-do" },
 ];
 
@@ -116,12 +122,15 @@ function MarkView({ cell, ours }: { cell: Cell; ours?: boolean }) {
 
 const ours = [
   { title: "A paperback to go with it", body: "The Weight Loss Journal paperback has a 14-chapter guide and 26 weeks of journal pages, for people who like writing things down." },
-  { title: "Made for the UK", body: "Meal plans and drinks are counted from the UK's official food tables (McCance and Widdowson's CoFID), with UK names, units and stones." },
+  { title: "Made for the UK", body: "Food search looks first in the UK's official food tables (McCance and Widdowson's CoFID). Meal plans, drinks and the eating out guide are counted from them too, with UK names, units and stones." },
   { title: "A report for your GP", body: "Print or save a tidy summary of your weight, BMI, waist, eating, exercise and alcohol to take to an appointment." },
+  { title: "Eating out and takeaways", body: "A members' guide to lighter choices at restaurants, cafés and takeaways, with calories from UK food tables." },
+  { title: "Pregnancy and breastfeeding", body: "Meal plans and Learn articles that follow NHS advice. In pregnancy the journal sets no weight-loss target." },
   { title: "Everything in one membership", body: "Photo estimates, barcode scanner, meal plans, coach chat, Learn videos and the 90-day challenge are all in the same plan." },
 ];
 
 export default function ComparePage() {
+  const launch = launchOfferLive();
   return (
     <LearnChrome note="This comparison is for general information. Other apps change their features and prices, so check their own websites before you decide.">
       <h1 className="mt-6 font-display text-4xl text-ink">How we compare</h1>
@@ -131,7 +140,7 @@ export default function ComparePage() {
       </p>
       <p className="mt-3 text-sm text-muted">Features and prices checked {CHECKED}</p>
 
-      <h2 className="mt-10 font-display text-2xl text-ink">What makes us different</h2>
+      <h2 className="mt-10 font-display text-2xl text-ink">What you get with us</h2>
       <ul className="mt-5 grid gap-3 sm:grid-cols-2">
         {ours.map((o) => (
           <li key={o.title} className="card p-4">
@@ -194,8 +203,8 @@ export default function ComparePage() {
           UK App Store page on {CHECKED}. It may still be available, or added since.
         </p>
         <p>
-          Prices are the full prices shown in the UK on that date. Apps often run offers, and App Store prices can differ
-          from website prices.
+          Prices are as shown in the UK on that date, and some include offers. Apps often change their prices, and App
+          Store prices can differ from website prices.
         </p>
       </div>
 
@@ -206,6 +215,7 @@ export default function ComparePage() {
           trial, and if you are not happy after your first payment, our {GUARANTEE_DAYS}-day money-back guarantee has you
           covered.
         </p>
+        {launch ? <p className="mt-3 text-sm text-muted">{LAUNCH_OFFER_LINE}</p> : null}
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href="/login?new=1" className="btn">Start your {TRIAL_DAYS}-day free trial</Link>
           <Link href="/videos" className="btn-quiet">Watch the app tour</Link>
