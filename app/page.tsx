@@ -52,7 +52,7 @@ const reasons: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "breakfast",
     title: "Western and Indian meals",
-    body: "The meal plans mix everyday British dishes with Indian favourites such as chicken tikka and chickpea curry, each with a recipe. There is a guide for curry houses and Chinese takeaways too.",
+    body: "Alongside everyday British dishes, every meal plan includes Indian dishes such as chicken, paneer or tofu tikka and chickpea curry, each with a recipe. There is a guide for curry houses and Chinese takeaways too.",
   },
   {
     icon: "search",
