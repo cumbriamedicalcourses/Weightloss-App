@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "@/lib/auth";
 import { useNativeApp } from "@/lib/native";
 import { WeightInput } from "@/components/weight-input";
+import { useHashTab } from "@/lib/use-hash-tab";
 import {
   HEALTHY_BMI,
   MAX_PACE_KG,
@@ -35,12 +36,17 @@ const PACES = [
   { kg: 0.75, label: "Faster", detail: "about ¾ kg (1½ lb) a week" },
 ];
 
+const PARTS = ["details", "settings"] as const;
+
 export default function ProfilePage() {
   const { user, profile, currentKg, weights } = useJournal();
   const auth = useAuth();
   const router = useRouter();
   const isNew = !profile;
   const native = useNativeApp();
+  const [part, setPart] = useHashTab(PARTS, "details");
+  const showDetails = isNew || part === "details";
+  const showSettings = isNew || part === "settings";
   const year = new Date().getFullYear();
 
   const [unit, setUnit] = useState<WeightUnit>(profile?.weightUnit ?? "kg");
@@ -222,16 +228,52 @@ export default function ProfilePage() {
   const toggle = (active: boolean) =>
     `min-h-11 flex-1 rounded-lg text-sm font-semibold ${active ? "bg-leaf text-white" : "text-muted hover:text-ink"}`;
 
+  const unitsField = (
+        <fieldset>
+          <legend className="label">Weigh in</legend>
+          <div className="flex gap-1 rounded-xl border border-line bg-card p-1">
+            {(["kg", "st", "lb"] as const).map((u) => (
+              <button key={u} type="button" aria-pressed={unit === u} className={toggle(unit === u)} onClick={() => setUnit(u)}>
+                {u === "kg" ? "Kilograms" : u === "st" ? "Stones" : "Pounds"}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+  );
+
   return (
     <>
-      <h1 className="font-display text-3xl text-ink">{isNew ? "First, a little about you" : "Your profile"}</h1>
+      {isNew ? null : (
+        <div role="tablist" aria-label="Profile sections" className="mb-5 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-card p-1">
+          {PARTS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={part === t}
+              className={`min-h-10 rounded-xl text-sm font-semibold transition ${part === t ? "bg-leaf text-white" : "text-muted hover:text-ink"}`}
+              onClick={() => setPart(t)}
+            >
+              {t === "details" ? "My details and target" : "Settings"}
+            </button>
+          ))}
+        </div>
+      )}
+      <h1 className="font-display text-3xl text-ink">
+        {isNew ? "First, a little about you" : part === "settings" ? "Settings" : "My details and target"}
+      </h1>
       <p className="mt-2 text-muted">
         {isNew
           ? "These details set your daily calorie target. You can change them at any time."
-          : "Update your details and the journal recalculates your daily target."}
+          : part === "settings"
+            ? "Weight units, reminders and your data."
+            : "Update your details and the journal recalculates your daily target."}
       </p>
 
       <form onSubmit={submit} className="mt-6 space-y-5">
+        {showSettings && !isNew ? unitsField : null}
+        {showDetails ? (
+        <>
         <div>
           <label className="label" htmlFor="p-name">First name</label>
           <input id="p-name" className="field" autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} />
@@ -299,16 +341,7 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <fieldset>
-          <legend className="label">Weigh in</legend>
-          <div className="flex gap-1 rounded-xl border border-line bg-card p-1">
-            {(["kg", "st", "lb"] as const).map((u) => (
-              <button key={u} type="button" aria-pressed={unit === u} className={toggle(unit === u)} onClick={() => setUnit(u)}>
-                {u === "kg" ? "Kilograms" : u === "st" ? "Stones" : "Pounds"}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        {isNew ? unitsField : null}
 
         <div className={`grid gap-3 ${unit === "st" ? "grid-cols-1" : "grid-cols-2"}`}>
           <WeightInput key={`w-${unit}`} id="p-weight" label="Current weight" unit={unit} kg={weightKg} onChange={setWeightKg} />
@@ -428,6 +461,10 @@ export default function ProfilePage() {
           </p>
         </fieldset>
 
+        </>
+        ) : null}
+
+        {showSettings ? (
         <fieldset>
           <legend className="label">Reminders</legend>
           <div className="space-y-2">
@@ -459,7 +496,9 @@ export default function ProfilePage() {
             evening, and only when there is something to do. Every email has a link to stop them.
           </p>
         </fieldset>
+        ) : null}
 
+        {showDetails ? (
         <section className="card p-5" aria-live="polite">
           <p className="text-sm text-muted">{pregnant ? "Daily target while pregnant" : "Suggested daily target"}</p>
           <p className="font-display text-5xl tabular-nums text-leaf">
@@ -481,16 +520,17 @@ export default function ProfilePage() {
           </div>
           )}
         </section>
+        ) : null}
 
         <div aria-live="polite">
           {error ? <p className="rounded-xl bg-clay-soft px-3.5 py-3 text-sm text-clay">{error}</p> : null}
-          {saved ? <p className="rounded-xl bg-leaf-soft px-3.5 py-3 text-sm text-leaf-dark">Profile saved.</p> : null}
+          {saved ? <p className="rounded-xl bg-leaf-soft px-3.5 py-3 text-sm text-leaf-dark">Saved.</p> : null}
         </div>
 
-        <button className="btn w-full">{isNew ? "Open my journal" : "Save profile"}</button>
+        <button className="btn w-full">{isNew ? "Open my journal" : part === "settings" ? "Save settings" : "Save profile"}</button>
       </form>
 
-      {!isNew ? (
+      {!isNew && part === "settings" ? (
         <Link href="/how-we-calculate" className="card mt-10 flex items-center justify-between gap-3 p-4 transition hover:border-leaf">
           <span>
             <span className="block font-semibold text-ink">Health sources and references</span>
@@ -500,7 +540,7 @@ export default function ProfilePage() {
         </Link>
       ) : null}
 
-      {!isNew ? (
+      {!isNew && part === "settings" ? (
         <Link href="/journal/membership" className="card mt-3 flex items-center justify-between gap-3 p-4 transition hover:border-leaf">
           <span>
             <span className="block font-semibold text-ink">Membership</span>
@@ -510,7 +550,7 @@ export default function ProfilePage() {
         </Link>
       ) : null}
 
-      {!isNew ? (
+      {!isNew && part === "settings" ? (
         <section className="mt-10 border-t border-line pt-6" aria-label="Your data">
           <h2 className="font-semibold text-ink">Your data</h2>
           <p className="mt-1 text-sm text-muted">
@@ -569,7 +609,7 @@ export default function ProfilePage() {
         </section>
       ) : null}
 
-      {!auth.preview ? (
+      {!auth.preview && (isNew || part === "settings") ? (
         <div className="mt-10 border-t border-line pt-6">
           {user.email ? <p className="text-sm text-muted">Signed in as {user.email}</p> : null}
           <button type="button" className="btn-quiet mt-3 w-full" onClick={() => void auth.signOut()}>

@@ -382,7 +382,12 @@ export default function TodayPage() {
                 {allowance.toLocaleString()} kcal
               </p>
             ) : null}
-            <p className={bonus.kcal > 0 ? "mt-1" : ""}>
+            <details className={`group ${bonus.kcal > 0 ? "mt-1" : ""}`}>
+              <summary className="cursor-pointer list-none text-sm font-semibold text-leaf [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">How this is worked out ›</span>
+                <span className="hidden group-open:inline">Hide the details</span>
+              </summary>
+            <p className="mt-1">
               {bonus.steps > 0 ? `Your ${bonus.steps.toLocaleString()} steps burn about ${bonus.allStepKcal.toLocaleString()} kcal.` : ""}
               {bonus.steps > 0 && bonus.stepsCounted < bonus.steps
                 ? ` Steps during the walks and runs you logged are counted once, with your exercise.`
@@ -396,6 +401,7 @@ export default function TodayPage() {
                 How this is worked out
               </Link>
             </p>
+            </details>
           </div>
         ) : isToday && food.length ? (
           <p className="mt-3 text-xs text-muted">
@@ -405,6 +411,15 @@ export default function TodayPage() {
         ) : null}
         <SourcesLink anchor="target">How your target is worked out, with sources</SourcesLink>
       </section>
+
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <button type="button" className="btn" onClick={() => setSheet("food")}>
+          <Icon name="lunch" /> Add food
+        </button>
+        <button type="button" className="btn-quiet" onClick={() => setSheet("exercise")}>
+          <Icon name="exercise" className="size-5 text-leaf" /> Add exercise
+        </button>
+      </div>
 
       {food.length ? (
         <section className="card mt-3 p-4" aria-label="Protein, carbs and fat for the day">
@@ -450,78 +465,19 @@ export default function TodayPage() {
         </section>
       ) : null}
 
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <button type="button" className="btn" onClick={() => setSheet("food")}>
-          <Icon name="lunch" /> Add food
-        </button>
-        <button type="button" className="btn-quiet" onClick={() => setSheet("exercise")}>
-          <Icon name="exercise" className="size-5 text-leaf" /> Add exercise
-        </button>
-      </div>
-
-      <ChallengeToday date={date} />
-
       <Link
         href="/journal/coach"
-        className="card mt-3 flex items-center justify-between gap-3 p-4 transition hover:border-leaf"
+        className="mt-3 flex items-center gap-3 rounded-2xl border border-clay/30 bg-clay-soft p-4 transition hover:border-clay"
       >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-leaf-soft text-leaf">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-clay text-white">
           <Icon name="coach" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-ink">Ask your coach</span>
-          <span className="block text-sm text-muted">Questions answered using your own journal</span>
+          <span className="block text-sm text-muted">Questions about your eating, weight or exercise, answered using your journal</span>
         </span>
-        <span aria-hidden className="text-xl text-leaf">›</span>
+        <span className="shrink-0 rounded-full bg-clay px-3.5 py-1.5 text-sm font-semibold text-white">Ask</span>
       </Link>
-
-      <AppTourBox />
-
-      <section className="card mt-3 p-4" aria-label="Water and alcohol for the day">
-        <div className="flex items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 text-ink">
-              <Icon name="water" className="size-4 text-leaf" />
-              Water <span className="tabular-nums text-muted">{water} of {WATER_GOAL} glasses</span>
-            </p>
-            <div className="mt-2 flex gap-1" aria-hidden>
-              {Array.from({ length: WATER_GOAL }, (_, i) => (
-                <span key={i} className={`h-2 flex-1 rounded-full ${i < water ? "bg-leaf" : "bg-leaf-soft"}`} />
-              ))}
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="One glass of water fewer"
-            disabled={!water}
-            className="flex size-11 items-center justify-center rounded-xl border border-line text-xl text-ink hover:border-leaf disabled:opacity-40"
-            onClick={() => setWater(water - 1)}
-          >
-            −
-          </button>
-          <button
-            type="button"
-            aria-label="Add a glass of water"
-            className="flex size-11 items-center justify-center rounded-xl bg-leaf text-xl text-white hover:bg-leaf-dark"
-            onClick={() => setWater(water + 1)}
-          >
-            +
-          </button>
-        </div>
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
-          <p className="text-ink">
-            Alcohol <span className="tabular-nums text-muted">{units} {units === 1 ? "unit" : "units"}</span>
-          </p>
-          <button type="button" className="min-h-11 text-sm font-semibold text-leaf hover:underline" onClick={() => setSheet("drink")}>
-            Add an alcoholic drink
-          </button>
-        </div>
-        <SourcesLink anchor="water" className="mt-1">Water and alcohol guidance, with sources</SourcesLink>
-      </section>
-
-      <StepsToday key={date} date={date} />
-      <FastingToday key={`fast-${date}`} date={date} />
-      {profile.maternity ? null : <MealPlanCard date={date} />}
 
       {entries && !list.length ? (
         <p className="mt-10 text-center text-muted">
@@ -585,6 +541,58 @@ export default function TodayPage() {
           </ul>
         </section>
       ) : null}
+
+
+      <section className="card mt-3 p-4" aria-label="Water and alcohol for the day">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-ink">
+              <Icon name="water" className="size-4 text-leaf" />
+              Water <span className="tabular-nums text-muted">{water} of {WATER_GOAL} glasses</span>
+            </p>
+            <div className="mt-2 flex gap-1" aria-hidden>
+              {Array.from({ length: WATER_GOAL }, (_, i) => (
+                <span key={i} className={`h-2 flex-1 rounded-full ${i < water ? "bg-leaf" : "bg-leaf-soft"}`} />
+              ))}
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-label="One glass of water fewer"
+            disabled={!water}
+            className="flex size-11 items-center justify-center rounded-xl border border-line text-xl text-ink hover:border-leaf disabled:opacity-40"
+            onClick={() => setWater(water - 1)}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            aria-label="Add a glass of water"
+            className="flex size-11 items-center justify-center rounded-xl bg-leaf text-xl text-white hover:bg-leaf-dark"
+            onClick={() => setWater(water + 1)}
+          >
+            +
+          </button>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
+          <p className="text-ink">
+            Alcohol <span className="tabular-nums text-muted">{units} {units === 1 ? "unit" : "units"}</span>
+          </p>
+          <button type="button" className="min-h-11 text-sm font-semibold text-leaf hover:underline" onClick={() => setSheet("drink")}>
+            Add an alcoholic drink
+          </button>
+        </div>
+        <SourcesLink anchor="water" className="mt-1">Water and alcohol guidance, with sources</SourcesLink>
+      </section>
+
+      <StepsToday key={date} date={date} />
+      <FastingToday key={`fast-${date}`} date={date} />
+
+      <ChallengeToday date={date} />
+
+      {profile.maternity ? null : <MealPlanCard date={date} />}
+
+      <AppTourBox />
 
       <DeficitCard
         profile={profile}

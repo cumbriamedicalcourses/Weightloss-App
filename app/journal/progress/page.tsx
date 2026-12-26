@@ -8,6 +8,7 @@ import { StepsWeek } from "@/components/steps-card";
 import ProgressPhotos from "@/components/progress-photos";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { WeightInput } from "@/components/weight-input";
+import { useHashTab } from "@/lib/use-hash-tab";
 import { UNIT_NAME, bmi, formatWeight, proteinTarget, toDisplayWeight, weightParts } from "@/lib/calc";
 import { weeklyCheckIn } from "@/lib/checkin";
 import { dayBonus } from "@/lib/deficit";
@@ -17,6 +18,14 @@ import { useJournal } from "@/lib/journal";
 import { STREAK_WINDOW_DAYS, milestones, projection, streak } from "@/lib/milestones";
 import { store } from "@/lib/store";
 import type { Entry, WeightLog, WeightUnit } from "@/lib/types";
+
+const PROGRESS_TABS = [
+  { id: "weight", label: "Weight" },
+  { id: "week", label: "Week" },
+  { id: "body", label: "Body" },
+  { id: "records", label: "Records" },
+] as const;
+const TAB_IDS = PROGRESS_TABS.map((t) => t.id);
 
 function WeightChart({ points, goal, unit }: { points: WeightLog[]; goal: number; unit: WeightUnit }) {
   const W = 560;
@@ -76,6 +85,7 @@ export default function ProgressPage() {
   const weekStart = addDays(today, -6);
   const [kgIn, setKgIn] = useState<number | null>(null);
   const [formKey, setFormKey] = useState(0);
+  const [tab, setTab] = useHashTab(TAB_IDS, "weight");
   const [error, setError] = useState("");
   const [week, setWeek] = useState<Entry[]>([]);
 
@@ -146,6 +156,23 @@ export default function ProgressPage() {
     <>
       <h1 className="font-display text-3xl text-ink">Progress</h1>
 
+      <div role="tablist" aria-label="Progress sections" className="mt-4 grid grid-cols-4 gap-1 rounded-2xl border border-line bg-card p-1">
+        {PROGRESS_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            className={`min-h-10 rounded-xl text-sm font-semibold transition ${tab === t.id ? "bg-leaf text-white" : "text-muted hover:text-ink"}`}
+            onClick={() => setTab(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "weight" ? (
+        <>
       <section className="card mt-4 grid grid-cols-3 p-5 text-center">
         <div>
           <p className="text-xs uppercase tracking-wide text-muted">Now</p>
@@ -166,6 +193,29 @@ export default function ProgressPage() {
         </div>
       </section>
 
+      <section className="card mt-4 p-5" aria-label="Weight">
+        <h2 className="font-semibold text-ink">Weight</h2>
+        {weights.length ? (
+          <div className="mt-3">
+            <WeightChart points={weights} goal={profile.goalWeightKg} unit={unit} />
+          </div>
+        ) : null}
+        {weights.length < 2 ? (
+          <p className="mt-2 text-sm text-muted">Weigh in on another day and your line starts here.</p>
+        ) : null}
+        <form onSubmit={submit} className="mt-4 flex items-end gap-3">
+          <div className="flex-1">
+            <WeightInput key={formKey} id="weigh-in" label="Today's weight" unit={unit} kg={null} onChange={setKgIn} />
+          </div>
+          <button className="btn" disabled={kgIn === null}>Save</button>
+        </form>
+        {error ? <p className="mt-2 text-sm text-clay" role="alert">{error}</p> : null}
+        <p className="mt-3 text-sm text-muted">
+          BMI {bmi(currentKg, profile.heightCm).toFixed(1)}. Weigh in at the same time of day for a fair comparison.
+        </p>
+        <SourcesLink anchor="bmi" className="mt-1">What BMI means, with sources</SourcesLink>
+      </section>
+
       <section className="card mt-4 p-5" aria-label="Streak and goal date">
         <div className="grid grid-cols-2 text-center">
           <div>
@@ -181,11 +231,11 @@ export default function ProgressPage() {
         </div>
         <p className="mt-4 rounded-xl bg-leaf-soft px-3.5 py-3 text-ink">
           {proj.reached
-            ? "You have reached your goal weight. Well done. You can set a new goal on the Profile page."
+            ? "You have reached your goal weight. Well done. You can set a new goal in My details, under More."
             : proj.date && proj.ratePerWeekKg
               ? `You are losing about ${formatWeight(proj.ratePerWeekKg, unit)} a week. At that rate you would reach ${formatWeight(profile.goalWeightKg, unit)} around ${longDate(proj.date)}.`
               : proj.ratePerWeekKg !== null
-                ? "Your weight has been steady or rising over your recent weigh-ins, so there is no goal date to show yet. The weekly check-in below has one thing to try."
+                ? "Your weight has been steady or rising over your recent weigh-ins, so there is no goal date to show yet. The weekly check-in on the Week tab has one thing to try."
                 : proj.plannedDate
                   ? `At the pace you chose, you would reach ${formatWeight(profile.goalWeightKg, unit)} around ${longDate(proj.plannedDate)}. Weigh in over a week or more and this will use your real rate.`
                   : "Weigh in over a week or more and your goal date will appear here."}
@@ -198,6 +248,32 @@ export default function ProgressPage() {
         ) : null}
       </section>
 
+      <section className="card mt-4 p-5" aria-label="Milestones">
+        <h2 className="font-semibold text-ink">Milestones</h2>
+        <p className="text-sm text-muted">
+          {earned} of {badges.length} earned.
+        </p>
+        <ul className="mt-4 grid grid-cols-2 gap-2">
+          {badges.map((b) => (
+            <li
+              key={b.title}
+              className={`rounded-xl border px-3 py-2.5 ${b.earned ? "border-leaf bg-leaf-soft" : "border-line bg-card"}`}
+            >
+              <p className={`flex items-center gap-1.5 text-sm font-semibold ${b.earned ? "text-leaf-dark" : "text-muted"}`}>
+                <span aria-hidden>{b.earned ? "★" : "☆"}</span>
+                {b.title}
+                <span className="sr-only">{b.earned ? " (earned)" : " (not yet earned)"}</span>
+              </p>
+              <p className="mt-0.5 text-xs text-muted">{b.detail}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+        </>
+      ) : null}
+
+      {tab === "week" ? (
+        <>
       <section className="card mt-4 p-5" aria-label="Weekly check-in">
         <h2 className="font-semibold text-ink">Your week</h2>
         <p className="text-sm text-muted">The last 7 days, from your journal.</p>
@@ -254,37 +330,6 @@ export default function ProgressPage() {
       </section>
 
       <section className="card mt-4 p-5">
-        <h2 className="font-semibold text-ink">Weight</h2>
-        {weights.length ? (
-          <div className="mt-3">
-            <WeightChart points={weights} goal={profile.goalWeightKg} unit={unit} />
-          </div>
-        ) : null}
-        {weights.length < 2 ? (
-          <p className="mt-2 text-sm text-muted">Weigh in on another day and your line starts here.</p>
-        ) : null}
-        <form onSubmit={submit} className="mt-4 flex items-end gap-3">
-          <div className="flex-1">
-            <WeightInput key={formKey} id="weigh-in" label="Today's weight" unit={unit} kg={null} onChange={setKgIn} />
-          </div>
-          <button className="btn" disabled={kgIn === null}>Save</button>
-        </form>
-        {error ? <p className="mt-2 text-sm text-clay" role="alert">{error}</p> : null}
-        <p className="mt-3 text-sm text-muted">
-          BMI {bmi(currentKg, profile.heightCm).toFixed(1)}. Weigh in at the same time of day for a fair comparison.
-        </p>
-        <SourcesLink anchor="bmi" className="mt-1">What BMI means, with sources</SourcesLink>
-      </section>
-
-      <StepsWeek />
-
-      <FastingProgress />
-
-      <MeasurementsCard />
-
-      <ProgressPhotos />
-
-      <section className="card mt-4 p-5">
         <h2 className="font-semibold text-ink">Last 7 days</h2>
         <p className="text-sm text-muted">Calories eaten, against your target of {target.toLocaleString()}.</p>
         <div className="relative mt-5">
@@ -315,6 +360,22 @@ export default function ProgressPage() {
         </div>
       </section>
 
+      <StepsWeek />
+        </>
+      ) : null}
+
+      {tab === "body" ? (
+        <>
+      <MeasurementsCard />
+
+      <ProgressPhotos />
+        </>
+      ) : null}
+
+      {tab === "records" ? (
+        <>
+      <FastingProgress />
+
       <section className="card mt-4 p-5" aria-label="Weight-loss injections">
         <h2 className="font-semibold text-ink">Weight-loss injections</h2>
         <p className="mt-1 text-sm text-muted">
@@ -337,27 +398,8 @@ export default function ProgressPage() {
         </Link>
       </section>
 
-      <section className="card mt-4 p-5" aria-label="Milestones">
-        <h2 className="font-semibold text-ink">Milestones</h2>
-        <p className="text-sm text-muted">
-          {earned} of {badges.length} earned.
-        </p>
-        <ul className="mt-4 grid grid-cols-2 gap-2">
-          {badges.map((b) => (
-            <li
-              key={b.title}
-              className={`rounded-xl border px-3 py-2.5 ${b.earned ? "border-leaf bg-leaf-soft" : "border-line bg-card"}`}
-            >
-              <p className={`flex items-center gap-1.5 text-sm font-semibold ${b.earned ? "text-leaf-dark" : "text-muted"}`}>
-                <span aria-hidden>{b.earned ? "★" : "☆"}</span>
-                {b.title}
-                <span className="sr-only">{b.earned ? " (earned)" : " (not yet earned)"}</span>
-              </p>
-              <p className="mt-0.5 text-xs text-muted">{b.detail}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+        </>
+      ) : null}
     </>
   );
 }
