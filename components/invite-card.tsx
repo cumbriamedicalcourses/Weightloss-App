@@ -59,7 +59,7 @@ export default function InviteCard() {
   }
 
   return (
-    <section className="card mt-4 p-5" aria-label="Invite a friend">
+    <section id="invite" className="card mt-4 scroll-mt-4 p-5" aria-label="Invite a friend">
       <p className="text-sm font-semibold uppercase tracking-[0.14em] text-clay">Invite a friend</p>
       <h2 className="mt-1 font-display text-2xl text-ink">Give a friend a month free</h2>
       <p className="mt-2 text-muted">
