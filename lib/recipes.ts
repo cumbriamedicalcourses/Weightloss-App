@@ -54,8 +54,9 @@ const TIPS: { test: RegExp; tip: string }[] = [
   { test: /\btuna\b/i, tip: "Have no more than 4 cans of tuna a week." },
   { test: /salmon|sardine|mackerel|trout/i, tip: "Oily fish: have no more than 2 portions a week." },
   { test: /\beggs?\b(?! noodles)/i, tip: "Use British Lion eggs if you like the yolk runny. Cook other eggs until the white and yolk are solid." },
-  { test: MEAT, tip: "Cook meat until it is steaming hot with no pink or blood left." },
-  { test: /cheese|cheddar|feta|halloumi|paneer|parmesan|yoghurt|raita|lassi/i, tip: "Choose pasteurised cheese and yoghurt." },
+  { test: /^(?!.*(wrap|sandwich)).*(chicken|turkey|lamb|beef|keema|(?<!meat-free )mince)/i, tip: "Cook meat until it is steaming hot with no pink or blood left." },
+  { test: /^(?=.*(wrap|sandwich)).*(chicken|turkey)/i, tip: "Use cooked chicken or turkey that has been kept in the fridge, and eat it before its use-by date." },
+  { test: /cheese|cheddar|feta|halloumi|paneer|parmesan|(?<!soya )yoghurt|raita|lassi/i, tip: "Choose pasteurised cheese and yoghurt." },
   { test: /\bcod\b|white fish|fish curry/i, tip: "Cook fish until it flakes easily and is hot all the way through." },
 ];
 
