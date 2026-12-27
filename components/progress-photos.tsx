@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useJournal } from "@/lib/journal";
 import { formatWeight } from "@/lib/calc";
 import { dayKey, parseDay } from "@/lib/dates";
-import { deletePhoto, listPhotos, savePhoto, shrinkPhoto, type ProgressPhoto } from "@/lib/photos";
+import { deletePhoto, listPhotos, poseOf, POSES, savePhoto, shrinkPhoto, type Pose, type ProgressPhoto } from "@/lib/photos";
+
+const POSE_LABEL: Record<Pose, string> = { front: "Front", side: "Side", back: "Back" };
 
 const longDate = (d: string) => parseDay(d).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
@@ -15,6 +17,7 @@ export default function ProgressPhotos() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const [pose, setPose] = useState<Pose>("front");
   const input = useRef<HTMLInputElement>(null);
 
   const load = useCallback(
@@ -46,7 +49,7 @@ export default function ProgressPhotos() {
     try {
       const blob = await shrinkPhoto(file);
       const todays = weights.find((w) => w.date === today)?.kg ?? currentKg;
-      await savePhoto(user.uid, today, blob, todays);
+      await savePhoto(user.uid, today, blob, todays, pose);
       await load();
     } catch {
       setError("That photo could not be saved. Try again, or try a different photo.");
@@ -56,20 +59,25 @@ export default function ProgressPhotos() {
     }
   }
 
-  async function remove(date: string) {
+  async function remove(key: string) {
     setConfirming(null);
-    await deletePhoto(user.uid, date);
+    await deletePhoto(key);
     await load();
   }
 
   const list = photos ?? [];
-  const first = list[0];
-  const latest = list.length > 1 ? list[list.length - 1] : null;
+  // Start and latest are compared within one pose, so a side photo is set against a side photo.
+  const posed = list.filter((p) => poseOf(p) === pose);
+  const first = posed[0];
+  const latest = posed.length > 1 ? posed[posed.length - 1] : null;
+  const takenToday = list.some((p) => p.date === today && poseOf(p) === pose);
+  const posesUsed = new Set(list.map(poseOf));
+  const tag = (p: ProgressPhoto) => (posesUsed.size > 1 || poseOf(p) !== "front" ? ` · ${POSE_LABEL[poseOf(p)]}` : "");
   const figure = (p: ProgressPhoto, label: string) => (
     <figure className="min-w-0 flex-1">
       {/* The picture is a local blob, so the image optimiser has nothing to fetch. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={urls.get(p.key)} alt={`${label} photo, ${longDate(p.date)}`} className="aspect-[3/4] w-full rounded-xl object-cover" />
+      <img src={urls.get(p.key)} alt={`${label} ${POSE_LABEL[poseOf(p)].toLowerCase()} photo, ${longDate(p.date)}`} className="aspect-[3/4] w-full rounded-xl object-cover" />
       <figcaption className="mt-1.5 text-center text-sm">
         <span className="block font-semibold text-ink">{label}</span>
         <span className="text-muted">
@@ -87,6 +95,20 @@ export default function ProgressPhotos() {
         Photos stay on this device only. They are never uploaded, so they will not appear on your other devices.
       </p>
 
+      <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-line/50 p-1" role="group" aria-label="Photo view">
+        {POSES.map((p) => (
+          <button
+            key={p}
+            type="button"
+            aria-pressed={pose === p}
+            onClick={() => setPose(p)}
+            className={`min-h-11 rounded-lg text-sm font-semibold ${pose === p ? "bg-white text-ink shadow-sm" : "text-muted"}`}
+          >
+            {POSE_LABEL[p]}
+          </button>
+        ))}
+      </div>
+
       {first && latest ? (
         <div className="mt-4 flex gap-3">
           {figure(first, "Start")}
@@ -96,13 +118,14 @@ export default function ProgressPhotos() {
         <div className="mt-4 flex gap-3">
           {figure(first, "Start")}
           <div className="flex aspect-[3/4] flex-1 items-center justify-center self-start rounded-xl border border-dashed border-line px-3 text-center text-sm text-muted">
-            Your next photo will appear here to compare
+            Your next {pose} photo will appear here to compare
           </div>
         </div>
       ) : photos ? (
         <p className="mt-3 text-ink">
-          Take one every two to four weeks, in the same place, light and clothes. Side by side they show changes the
-          mirror hides.
+          {list.length
+            ? `No ${pose} photos yet. Add one to compare this view over time.`
+            : "Take a front, side and back photo every one to four weeks, in the same place, light and clothes. Side by side they show changes the mirror hides."}
         </p>
       ) : null}
 
@@ -110,41 +133,30 @@ export default function ProgressPhotos() {
 
       <input ref={input} type="file" accept="image/*" className="sr-only" id="progress-photo" onChange={(e) => void add(e.target.files?.[0])} />
       <label htmlFor="progress-photo" className={`btn-quiet mt-4 w-full cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}>
-        {busy ? "Saving…" : list.some((p) => p.date === today) ? "Replace today's photo" : "Add a photo"}
+        {busy ? "Saving…" : takenToday ? `Replace today's ${pose} photo` : `Add a ${pose} photo`}
       </label>
 
-      {list.length > 2 || (list.length && !latest) ? (
+      {list.length ? (
         <details className="mt-3">
           <summary className="cursor-pointer text-sm font-semibold text-leaf">All photos ({list.length})</summary>
           <ul className="mt-3 grid grid-cols-3 gap-2">
             {[...list].reverse().map((p) => (
               <li key={p.key} className="min-w-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={urls.get(p.key)} alt={`Photo from ${longDate(p.date)}`} className="aspect-[3/4] w-full rounded-lg object-cover" />
-                <p className="mt-1 truncate text-center text-xs text-muted">{longDate(p.date)}</p>
-                {confirming === p.date ? (
-                  <button type="button" className="min-h-11 w-full text-sm font-semibold text-clay" onClick={() => void remove(p.date)}>
+                <img src={urls.get(p.key)} alt={`${POSE_LABEL[poseOf(p)]} photo from ${longDate(p.date)}`} className="aspect-[3/4] w-full rounded-lg object-cover" />
+                <p className="mt-1 truncate text-center text-xs text-muted">
+                  {longDate(p.date)}
+                  {tag(p)}
+                </p>
+                {confirming === p.key ? (
+                  <button type="button" className="min-h-11 w-full text-sm font-semibold text-clay" onClick={() => void remove(p.key)}>
                     Confirm delete
                   </button>
                 ) : (
-                  <button type="button" className="min-h-11 w-full text-sm text-muted hover:text-clay" onClick={() => setConfirming(p.date)}>
+                  <button type="button" className="min-h-11 w-full text-sm text-muted hover:text-clay" onClick={() => setConfirming(p.key)}>
                     Delete
                   </button>
                 )}
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : list.length === 2 ? (
-        <details className="mt-3">
-          <summary className="cursor-pointer text-sm font-semibold text-leaf">Manage photos</summary>
-          <ul className="mt-2 divide-y divide-line text-sm">
-            {[...list].reverse().map((p) => (
-              <li key={p.key} className="flex items-center justify-between py-1">
-                <span className="text-ink">{longDate(p.date)}</span>
-                <button type="button" className="min-h-11 px-2 text-sm text-muted hover:text-clay" onClick={() => void remove(p.date)}>
-                  Delete
-                </button>
               </li>
             ))}
           </ul>
