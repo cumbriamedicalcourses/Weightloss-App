@@ -3,11 +3,17 @@
  * are never uploaded. They do not sync to other devices, and clearing the
  * browser's data removes them.
  */
+/** Up to three photos a day: front, side and back. */
+export const POSES = ["front", "side", "back"] as const;
+export type Pose = (typeof POSES)[number];
+
 export interface ProgressPhoto {
-  /** `${uid}|${date}`: one photo a day per person. */
+  /** `${uid}|${date}` for a front photo (as photos were kept before poses), `${uid}|${date}|${pose}` otherwise. */
   key: string;
   uid: string;
   date: string;
+  /** Missing on photos saved before poses, which were all front photos. */
+  pose?: Pose;
   blob: Blob;
   /** Weight on the day in kg, shown under the photo. */
   weightKg?: number;
@@ -46,24 +52,29 @@ function run<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRe
   );
 }
 
-/** A person's photos, oldest first. */
+const photoKey = (uid: string, date: string, pose: Pose) => (pose === "front" ? `${uid}|${date}` : `${uid}|${date}|${pose}`);
+
+/** The pose of a photo, counting older photos without one as front. */
+export const poseOf = (p: ProgressPhoto): Pose => p.pose ?? "front";
+
+/** A person's photos, oldest first, and front, side, back within a day. */
 export async function listPhotos(uid: string): Promise<ProgressPhoto[]> {
   const all = await run<ProgressPhoto[]>("readonly", (s) => s.index("uid").getAll(uid));
-  return all.sort((a, b) => a.date.localeCompare(b.date));
+  return all.sort((a, b) => a.date.localeCompare(b.date) || POSES.indexOf(poseOf(a)) - POSES.indexOf(poseOf(b)));
 }
 
-export async function savePhoto(uid: string, date: string, blob: Blob, weightKg?: number) {
-  await run("readwrite", (s) => s.put({ key: `${uid}|${date}`, uid, date, blob, weightKg } satisfies ProgressPhoto));
+export async function savePhoto(uid: string, date: string, blob: Blob, weightKg?: number, pose: Pose = "front") {
+  await run("readwrite", (s) => s.put({ key: photoKey(uid, date, pose), uid, date, pose, blob, weightKg } satisfies ProgressPhoto));
 }
 
-export async function deletePhoto(uid: string, date: string) {
-  await run("readwrite", (s) => s.delete(`${uid}|${date}`));
+export async function deletePhoto(key: string) {
+  await run("readwrite", (s) => s.delete(key));
 }
 
 /** Removes every photo for a person on this device, used when an account is deleted. */
 export async function deleteAllPhotos(uid: string) {
   const all = await listPhotos(uid).catch(() => []);
-  await Promise.all(all.map((p) => deletePhoto(uid, p.date)));
+  await Promise.all(all.map((p) => deletePhoto(p.key)));
 }
 
 /** Shrinks a camera photo so a year of them stays small. */
