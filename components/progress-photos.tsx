@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useJournal } from "@/lib/journal";
 import { formatWeight } from "@/lib/calc";
 import { dayKey, parseDay } from "@/lib/dates";
-import { deletePhoto, listPhotos, poseOf, POSES, savePhoto, shrinkPhoto, type Pose, type ProgressPhoto } from "@/lib/photos";
+import { changePose, deletePhoto, listPhotos, poseOf, POSES, savePhoto, shrinkPhoto, type Pose, type ProgressPhoto } from "@/lib/photos";
 
 const POSE_LABEL: Record<Pose, string> = { front: "Front", side: "Side", back: "Back" };
 
@@ -65,14 +65,19 @@ export default function ProgressPhotos() {
     await load();
   }
 
+  async function move(p: ProgressPhoto, to: Pose) {
+    setError("");
+    const ok = await changePose(p, to).catch(() => false);
+    if (!ok) setError(`${longDate(p.date)} already has a ${to} photo. Delete that one first to move this one.`);
+    await load();
+  }
+
   const list = photos ?? [];
   // Start and latest are compared within one pose, so a side photo is set against a side photo.
   const posed = list.filter((p) => poseOf(p) === pose);
   const first = posed[0];
   const latest = posed.length > 1 ? posed[posed.length - 1] : null;
   const takenToday = list.some((p) => p.date === today && poseOf(p) === pose);
-  const posesUsed = new Set(list.map(poseOf));
-  const tag = (p: ProgressPhoto) => (posesUsed.size > 1 || poseOf(p) !== "front" ? ` · ${POSE_LABEL[poseOf(p)]}` : "");
   const figure = (p: ProgressPhoto, label: string) => (
     <figure className="min-w-0 flex-1">
       {/* The picture is a local blob, so the image optimiser has nothing to fetch. */}
@@ -139,15 +144,26 @@ export default function ProgressPhotos() {
       {list.length ? (
         <details className="mt-3">
           <summary className="cursor-pointer text-sm font-semibold text-leaf">All photos ({list.length})</summary>
+          <p className="mt-2 text-sm text-muted">Saved a photo under the wrong view? Change Front, Side or Back under it.</p>
           <ul className="mt-3 grid grid-cols-3 gap-2">
             {[...list].reverse().map((p) => (
               <li key={p.key} className="min-w-0">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={urls.get(p.key)} alt={`${POSE_LABEL[poseOf(p)]} photo from ${longDate(p.date)}`} className="aspect-[3/4] w-full rounded-lg object-cover" />
-                <p className="mt-1 truncate text-center text-xs text-muted">
-                  {longDate(p.date)}
-                  {tag(p)}
-                </p>
+                <p className="mt-1 truncate text-center text-xs text-muted">{longDate(p.date)}</p>
+                <label className="sr-only" htmlFor={`pose-${p.key}`}>View for the photo from {longDate(p.date)}</label>
+                <select
+                  id={`pose-${p.key}`}
+                  value={poseOf(p)}
+                  onChange={(e) => void move(p, e.target.value as Pose)}
+                  className="mt-1 min-h-11 w-full rounded-lg border border-line bg-white px-1 text-center text-sm text-ink"
+                >
+                  {POSES.map((v) => (
+                    <option key={v} value={v}>
+                      {POSE_LABEL[v]}
+                    </option>
+                  ))}
+                </select>
                 {confirming === p.key ? (
                   <button type="button" className="min-h-11 w-full text-sm font-semibold text-clay" onClick={() => void remove(p.key)}>
                     Confirm delete

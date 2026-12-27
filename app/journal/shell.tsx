@@ -8,6 +8,7 @@ import AppTabs from "@/components/app-tabs";
 import MembershipOffer from "@/components/membership-offer";
 import { PhoneStepsSync } from "@/components/steps-card";
 import { QuickAddProvider } from "@/components/quick-add";
+import UpdateCheck from "@/components/update-check";
 import { MembershipProvider, useMembership } from "@/lib/use-membership";
 
 function Loading() {
@@ -89,6 +90,7 @@ function Inner({ children }: { children: ReactNode }) {
 export default function Shell({ children }: { children: ReactNode }) {
   return (
     <AuthProvider>
+      <UpdateCheck />
       <Inner>{children}</Inner>
     </AuthProvider>
   );
