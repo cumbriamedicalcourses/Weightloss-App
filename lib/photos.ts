@@ -67,6 +67,22 @@ export async function savePhoto(uid: string, date: string, blob: Blob, weightKg?
   await run("readwrite", (s) => s.put({ key: photoKey(uid, date, pose), uid, date, pose, blob, weightKg } satisfies ProgressPhoto));
 }
 
+/**
+ * Moves a photo to another view (say a side photo that was saved as front).
+ * Returns false, changing nothing, when that day already has a photo in that view.
+ */
+export async function changePose(photo: ProgressPhoto, pose: Pose): Promise<boolean> {
+  const key = photoKey(photo.uid, photo.date, pose);
+  if (key === photo.key) return true;
+  const existing = await run<ProgressPhoto | undefined>("readonly", (s) => s.get(key));
+  if (existing) return false;
+  await run("readwrite", (s) => {
+    s.delete(photo.key);
+    return s.put({ ...photo, key, pose } satisfies ProgressPhoto);
+  });
+  return true;
+}
+
 export async function deletePhoto(key: string) {
   await run("readwrite", (s) => s.delete(key));
 }
