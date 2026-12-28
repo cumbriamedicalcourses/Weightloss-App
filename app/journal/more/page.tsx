@@ -22,6 +22,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { href: "/journal/coach", label: "Ask your coach", detail: "Ask anything, answered from your journal", icon: "coach", words: "chat question help advice ai" },
       { href: "/journal/challenge", label: "90-day habit challenge", detail: "One new habit a week for 13 weeks", icon: "flame", words: "challenge habits group" },
+      { href: "/journal/exercise", label: "Exercise programme", detail: "Weekly walking and strength sessions, under 50 or 50+", icon: "exercise", words: "exercise programme program workout gym strength walking walk fitness 50 older" },
       { href: "/learn", label: "Learn", detail: "Short articles with videos", icon: "learn", words: "articles read guide information" },
       { href: "/videos", label: "Videos", detail: "Guides, Shorts and the app tour", icon: "video", words: "youtube watch tour" },
     ],
@@ -38,7 +39,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
   {
     title: "My plan and records",
     items: [
-      { href: "/journal/plan", label: "My plan", detail: "Your diet and exercise plan", icon: "target", words: "exercise programme workout goal target" },
+      { href: "/journal/plan", label: "My plan", detail: "Your target, food and exercise", icon: "target", words: "goal target diet" },
       { href: "/journal/progress", label: "Weight and milestones", detail: "Your weight chart and badges", icon: "scale", words: "weigh chart bmi progress streak" },
       { href: "/journal/progress#week", label: "Your week", detail: "Weekly check-in, calories and steps", icon: "progress", words: "check-in steps calories summary" },
       { href: "/journal/progress#body", label: "Measurements and photos", detail: "Waist, hips and progress photos", icon: "ruler", words: "waist body photo picture camera" },

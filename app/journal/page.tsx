@@ -6,6 +6,7 @@ import Link from "next/link";
 import SourcesLink from "@/components/sources-link";
 import { FastingToday } from "@/components/fasting-card";
 import { StepsToday } from "@/components/steps-card";
+import { ExerciseToday } from "@/components/exercise-programme";
 import { ChallengeToday } from "@/components/challenge-card";
 import { AppTourBox } from "@/components/app-tour";
 import DeficitCard from "@/components/deficit-card";
@@ -586,6 +587,7 @@ export default function TodayPage() {
       </section>
 
       <StepsToday key={date} date={date} />
+      <ExerciseToday date={date} entries={list} />
       <FastingToday key={`fast-${date}`} date={date} />
 
       <ChallengeToday date={date} />

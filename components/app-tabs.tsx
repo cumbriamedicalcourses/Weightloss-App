@@ -15,6 +15,7 @@ const MORE_PATHS = [
   "/journal/coach",
   "/journal/challenge",
   "/journal/plan",
+  "/journal/exercise",
   "/journal/report",
   "/journal/injections",
   "/journal/membership",

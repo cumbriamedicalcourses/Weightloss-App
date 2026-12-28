@@ -1,6 +1,5 @@
 "use client";
 
-import SourcesLink from "@/components/sources-link";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { formatWeight, proteinTarget } from "@/lib/calc";
@@ -8,9 +7,9 @@ import { weeklyCheckIn } from "@/lib/checkin";
 import { dayBonus } from "@/lib/deficit";
 import { planReview } from "@/lib/plan-review";
 import { addDays, dayKey, parseDay } from "@/lib/dates";
-import { OLDER_FROM_AGE, isOlder, levelOf, sessionKcal, sessions, weeklyKcal, weeklyMinutes } from "@/lib/exercise-plan";
+import { OLDER_FROM_AGE, isOlder, levelOf, sessions, weeklyKcal, weeklyMinutes } from "@/lib/exercise-plan";
 import { useJournal } from "@/lib/journal";
-import { DAY_NAMES, nearestBand } from "@/lib/plans";
+import { nearestBand } from "@/lib/plans";
 import { store } from "@/lib/store";
 import { target as planTarget } from "@/lib/target";
 import { isPregnant } from "@/lib/maternity";
@@ -70,9 +69,6 @@ export default function PlanPage() {
   const done = exercise.reduce((s, e) => s + (e.minutes ?? 0), 0);
   const longDate = (d: string) => parseDay(d).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
 
-  // A session counts as done once enough matching entries are logged this week.
-  const logged = (name: string) => exercise.filter((e) => e.name === name).length;
-  const seen: Record<string, number> = {};
 
   return (
     <>
@@ -164,101 +160,25 @@ export default function PlanPage() {
       <section className="card mt-4 p-5" aria-label="Exercise plan">
         <h2 className="font-semibold text-ink">Exercise</h2>
         {!list.length ? (
-          <>
-            <p className="mt-1 text-muted">
-              You have not chosen an exercise plan. Your calorie gap comes from food either way, and exercise helps your
-              heart, mood and sleep.
-            </p>
-            <Link href="/journal/profile" className="btn-quiet mt-4 w-full">
-              Choose an exercise plan
-            </Link>
-          </>
+          <p className="mt-1 text-muted">
+            You have not chosen an exercise programme yet. Your calorie gap comes from food either way, and exercise helps
+            your heart, mood and sleep.
+          </p>
         ) : (
           <>
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-ink">
               {level.label}, the programme for {older ? `people aged ${OLDER_FROM_AGE} and over` : `people under ${OLDER_FROM_AGE}`}:{" "}
-              {aerobicMinutes} minutes of aerobic exercise and {planned - aerobicMinutes} minutes of strength training a week.
+              {aerobicMinutes} minutes of aerobic exercise and {planned - aerobicMinutes} minutes of strength training a week,
+              about {plannedKcal.toLocaleString()} kcal.
             </p>
-            <p className="mt-3 rounded-xl bg-leaf-soft px-3.5 py-2.5 text-ink">
-              Follow it exactly and you burn about <strong className="tabular-nums">{plannedKcal.toLocaleString()} kcal</strong> a week
-              at your current weight. This is an estimate. Each session you log is added to that day&rsquo;s food target.
-            </p>
-            <div
-              className="mt-4 h-2.5 overflow-hidden rounded-full bg-leaf-soft"
-              role="progressbar"
-              aria-valuenow={Math.min(done, planned)}
-              aria-valuemin={0}
-              aria-valuemax={planned}
-              aria-label="Exercise minutes logged this week"
-            >
-              <div className="h-full rounded-full bg-leaf" style={{ width: `${Math.min(100, (done / planned) * 100)}%` }} />
-            </div>
             <p className="mt-1.5 text-sm tabular-nums text-muted">
               {done} of {planned} minutes logged this week
             </p>
-            <ul className="mt-3 divide-y divide-line">
-              {list.map((s) => {
-                const nth = (seen[s.name] = (seen[s.name] ?? 0) + 1);
-                const isDone = logged(s.name) >= nth;
-                return (
-                  <li key={`${s.day}|${s.name}`} className="py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm text-muted">
-                          {DAY_NAMES[s.day]}
-                          {s.day === todayIndex ? " (today)" : ""}
-                        </p>
-                        <p className={`font-semibold ${isDone ? "text-muted line-through" : "text-ink"}`}>
-                          {s.name}, {s.minutes} minutes
-                        </p>
-                        <p className="text-sm tabular-nums text-muted">about {sessionKcal(s, currentKg)} kcal</p>
-                      </div>
-                      {isDone ? (
-                        <span className="text-sm font-semibold text-leaf">Done</span>
-                      ) : (
-                        <button
-                          type="button"
-                          className="min-h-11 rounded-xl border border-line px-3 text-sm font-semibold text-leaf hover:border-leaf"
-                          onClick={() =>
-                            void store.addEntry(user.uid, {
-                              date: today,
-                              kind: "exercise",
-                              name: s.name,
-                              minutes: s.minutes,
-                              calories: sessionKcal(s, currentKg),
-                              source: "plan",
-                            })
-                          }
-                        >
-                          I did this
-                        </button>
-                      )}
-                    </div>
-                    {s.exercises ? (
-                      <details className="mt-1">
-                        <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-semibold text-leaf">Show the exercises</summary>
-                        <p className="text-sm text-ink">{s.detail}</p>
-                        <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-sm text-ink">
-                          {s.exercises.map((x) => (
-                            <li key={x}>{x}</li>
-                          ))}
-                        </ol>
-                      </details>
-                    ) : (
-                      <p className="mt-1 text-sm text-muted">{s.detail}</p>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="mt-3 text-sm text-muted">
-              The days not listed are rest days. Start each session with 5 minutes of easy movement, and stop if you
-              feel pain, chest tightness or dizziness. Speak to your GP before starting if you have a heart condition, chest
-              pain, dizziness, a joint problem, or are pregnant.
-            </p>
           </>
         )}
-        <SourcesLink anchor="exercise">Where the exercise plan comes from, with sources</SourcesLink>
+        <Link href="/journal/exercise" className="btn-quiet mt-4 w-full">
+          {list.length ? "Open the exercise programme" : "Choose an exercise programme"}
+        </Link>
       </section>
     </>
   );
