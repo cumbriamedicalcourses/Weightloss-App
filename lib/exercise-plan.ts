@@ -1,4 +1,5 @@
-import type { ExerciseLevel } from "./types";
+import { DUMBBELL_DAYS, DUMBBELL_SETS, GENTLER_MOVES, STANDARD_MOVES, type Move } from "./exercise-moves";
+import type { ExerciseLevel, Profile } from "./types";
 
 export interface Level {
   id: ExerciseLevel;
@@ -18,9 +19,24 @@ export const LEVELS: Level[] = [
 
 export const levelOf = (id: ExerciseLevel | undefined) => LEVELS.find((l) => l.id === id) ?? LEVELS[0];
 
-/** The programme changes at this age: lower impact, with balance work added. */
+/** From this age the gentler programme is suggested first: lower impact, with balance work added. Anyone can switch. */
 export const OLDER_FROM_AGE = 50;
 export const isOlder = (birthYear: number, year: number) => year - birthYear >= OLDER_FROM_AGE;
+
+/** What the person follows: their level, which version, and whether the 3-day dumbbell workout replaces the strength days. */
+export interface Programme {
+  level?: ExerciseLevel;
+  gentle: boolean;
+  dumbbells: boolean;
+}
+
+export function programmeOf(
+  p: Pick<Profile, "exerciseLevel" | "exerciseVersion" | "dumbbells" | "birthYear">,
+  year = new Date().getFullYear(),
+): Programme {
+  const gentle = p.exerciseVersion ? p.exerciseVersion === "gentler" : isOlder(p.birthYear, year);
+  return { level: p.exerciseLevel, gentle, dumbbells: !!p.dumbbells };
+}
 
 export interface Session {
   /** 0 = Monday. */
@@ -34,7 +50,9 @@ export interface Session {
   met: number;
   minutes: number;
   /** The moves for a strength session. */
-  exercises?: string[];
+  moves?: Move[];
+  /** Calories for one move with its sets and rests, at 1 kg; multiply by weight. Dumbbell days only. */
+  kcalPerMoveAtKg?: number;
 }
 
 type Row = [day: number, key: keyof typeof KINDS, minutes: number];
@@ -50,26 +68,16 @@ const KINDS = {
   strengthBalance: { kind: "strength", name: "Strength and balance", met: 3.0, detail: "" },
 } as const;
 
-const YOUNGER_MOVES = [
-  "Squats",
-  "Press-ups, on your knees or toes",
-  "Lunges, each leg",
-  "Bent-over row with dumbbells or filled bottles",
-  "Glute bridge",
-  "Overhead press with dumbbells or filled bottles",
-  "Plank, hold for 20 to 40 seconds",
-];
-
-const OLDER_MOVES = [
-  "Sit to stand from a chair",
-  "Wall press-ups",
-  "Step-ups on a low step, each leg",
-  "Seated row with a resistance band",
-  "Glute bridge",
-  "Calf raises, holding a worktop",
-  "Stand on one leg, holding a worktop, 20 seconds each side",
-  "Heel-to-toe walk along a worktop",
-];
+/**
+ * The 3-day dumbbell workout: 45 minutes, of which 35 are lifting at the
+ * Compendium's vigorous free-weight value (code 02050, 6.0 METs) and 10 are
+ * warm-up and cool-down counted at the stretching value (code 02101, 2.3 METs).
+ */
+export const DUMBBELL_MINUTES = 45;
+const LIFT_MINUTES = 35;
+const LIFT_MET = 6.0;
+const EASY_MET = 2.3;
+export const DUMBBELL_MET = Math.round(((LIFT_MET * LIFT_MINUTES + EASY_MET * (DUMBBELL_MINUTES - LIFT_MINUTES)) / DUMBBELL_MINUTES) * 100) / 100;
 
 const SETS: Record<Exclude<ExerciseLevel, "none">, string> = {
   starting: "1 set of 8 to 10 of each, resting between moves.",
@@ -80,7 +88,7 @@ const SETS: Record<Exclude<ExerciseLevel, "none">, string> = {
 // Aerobic work on three or four days, strength on Tuesday and Friday, Sunday free.
 const YOUNGER: Record<Exclude<ExerciseLevel, "none">, Row[]> = {
   starting: [[0, "walk", 20], [1, "strength", 15], [2, "walk", 20], [4, "strength", 15], [5, "longWalk", 30]],
-  building: [[0, "walk", 30], [1, "strength", 25], [2, "intervals", 20], [3, "walk", 30], [4, "strength", 25], [5, "longWalk", 45]],
+  building: [[0, "walk", 35], [1, "strength", 25], [2, "intervals", 25], [3, "walk", 35], [4, "strength", 25], [5, "longWalk", 55]],
   active: [[0, "jog", 30], [1, "strength", 35], [2, "walk", 45], [3, "intervals", 25], [4, "strength", 35], [5, "longWalk", 60]],
 };
 
@@ -90,30 +98,48 @@ const OLDER: Record<Exclude<ExerciseLevel, "none">, Row[]> = {
   active: [[0, "walk", 45], [1, "strengthBalance", 30], [2, "lowImpact", 40], [3, "hills", 40], [4, "strengthBalance", 30], [5, "longWalk", 60]],
 };
 
-/** The week's sessions for a level. People aged 50 and over get the lower-impact version. */
-export function sessions(id: ExerciseLevel | undefined, older = false): Session[] {
-  if (!id || id === "none") return [];
-  const rows = (older ? OLDER : YOUNGER)[id];
-  return rows.map(([day, key, minutes]) => {
+/** The week's sessions. The gentler version is lower impact; dumbbell days replace the strength days. */
+export function sessions(p: Programme): Session[] {
+  const id = p.level;
+  const rows = id && id !== "none" ? (p.gentle ? OLDER : YOUNGER)[id] : [];
+  const list: Session[] = rows.flatMap(([day, key, minutes]): Session[] => {
     const k = KINDS[key];
-    if (k.kind === "aerobic") return { day, minutes, ...k };
-    return { day, minutes, ...k, detail: SETS[id], exercises: older ? OLDER_MOVES : YOUNGER_MOVES };
+    if (k.kind === "aerobic") return [{ day, minutes, ...k }];
+    if (p.dumbbells) return [];
+    return [{ day, minutes, ...k, detail: SETS[id as Exclude<ExerciseLevel, "none">], moves: p.gentle ? GENTLER_MOVES : STANDARD_MOVES }];
   });
+  if (p.dumbbells) {
+    const moveMinutes = (d: (typeof DUMBBELL_DAYS)[number]) => LIFT_MINUTES / d.moves.length;
+    [0, 2, 4].forEach((day, i) => {
+      const d = DUMBBELL_DAYS[i];
+      list.push({
+        day,
+        kind: "strength",
+        name: d.name,
+        detail: DUMBBELL_SETS,
+        met: DUMBBELL_MET,
+        minutes: DUMBBELL_MINUTES,
+        moves: d.moves,
+        kcalPerMoveAtKg: (LIFT_MET * moveMinutes(d)) / 60,
+      });
+    });
+    list.sort((a, b) => a.day - b.day || (a.kind === "strength" ? 1 : -1));
+  }
+  return list;
 }
 
-export const weeklyMinutes = (id: ExerciseLevel | undefined, older = false) => sessions(id, older).reduce((s, x) => s + x.minutes, 0);
+export const weeklyMinutes = (p: Programme) => sessions(p).reduce((s, x) => s + x.minutes, 0);
 
 /** Calories for one session at a body weight: MET x kg x hours. */
 export const sessionKcal = (s: Session, weightKg: number) => Math.round(s.met * weightKg * (s.minutes / 60));
 
 /** Calories the whole week burns if every session is done as written. */
-export const weeklyKcal = (id: ExerciseLevel | undefined, weightKg: number, older = false) =>
-  sessions(id, older).reduce((sum, s) => sum + sessionKcal(s, weightKg), 0);
+export const weeklyKcal = (p: Programme, weightKg: number) => sessions(p).reduce((sum, s) => sum + sessionKcal(s, weightKg), 0);
 
 /**
  * Extra calories a week the plan burns, over and above resting. The resting
  * part (1 MET) is already counted in the person's daily burn.
  */
-export function weeklyExtraKcal(id: ExerciseLevel | undefined, weightKg: number, older = false) {
-  return sessions(id, older).reduce((s, x) => s + (x.met - 1) * weightKg * (x.minutes / 60), 0);
+export function weeklyExtraKcal(p: Programme, weightKg: number) {
+  return sessions(p).reduce((s, x) => s + (x.met - 1) * weightKg * (x.minutes / 60), 0);
 }

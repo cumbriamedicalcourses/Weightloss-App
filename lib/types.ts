@@ -32,6 +32,12 @@ export interface Profile {
   /** The day the person wants to reach their goal by (YYYY-MM-DD), when they chose a date rather than a pace. */
   targetDate?: string | null;
   exerciseLevel?: ExerciseLevel;
+  /** The day the current exercise level was chosen (YYYY-MM-DD), to suggest the next level after 4 weeks. */
+  exerciseLevelSince?: string;
+  /** Which exercise programme. Missing means gentler from age 50, standard before. */
+  exerciseVersion?: "standard" | "gentler";
+  /** True when the 3-day dumbbell workout replaces the programme's strength days. */
+  dumbbells?: boolean;
   /** Which reminders the person wants. Missing means the defaults. */
   reminders?: { log: boolean; weigh: boolean; email?: boolean; lastEmail?: string };
   /** Foods the person has starred for quick logging. */

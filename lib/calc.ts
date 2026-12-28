@@ -1,4 +1,4 @@
-import { isOlder, weeklyExtraKcal } from "./exercise-plan";
+import { programmeOf, weeklyExtraKcal } from "./exercise-plan";
 import { BREASTFEEDING_EXTRA, BREASTFEEDING_FLOOR, allowedPace, isBreastfeeding, isPregnant, pregnancyTarget } from "./maternity";
 import type { Profile, WeightUnit } from "./types";
 
@@ -46,7 +46,7 @@ export function safeFloor(sex: Profile["sex"]) {
  * day's food target instead.
  */
 export function activityExtra(p: Profile, weightKg: number) {
-  return Math.max(0, weeklyExtraKcal(p.exerciseLevel, weightKg, isOlder(p.birthYear, new Date().getFullYear())) / 7);
+  return Math.max(0, weeklyExtraKcal(programmeOf(p), weightKg) / 7);
 }
 
 /**
