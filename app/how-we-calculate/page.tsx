@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import LearnChrome from "@/app/learn/chrome";
 import { ACTIVITIES } from "@/lib/activities";
+import { DUMBBELL_MET, DUMBBELL_MINUTES } from "@/lib/exercise-plan";
 
 export const metadata: Metadata = {
   title: "How we calculate, with sources",
@@ -40,6 +41,8 @@ const REFS: Ref[] = [
   { id: "ainsworth", text: "Ainsworth BE, Haskell WL, Herrmann SD, et al. 2011 Compendium of Physical Activities: a second update of codes and MET values. Medicine and Science in Sports and Exercise 2011;43(8):1575-1581.", href: "https://doi.org/10.1249/MSS.0b013e31821ece12" },
   { id: "herrmann", text: "Herrmann SD, Willis EA, Ainsworth BE, et al. 2024 Adult Compendium of Physical Activities: a third update of the energy costs of human activities. Journal of Sport and Health Science 2024;13(1):6-12.", href: "https://doi.org/10.1016/j.jshs.2023.10.010" },
   { id: "cmo", text: "UK Chief Medical Officers. UK Chief Medical Officers' Physical Activity Guidelines. Department of Health and Social Care, 2019.", href: "https://www.gov.uk/government/publications/physical-activity-guidelines-uk-chief-medical-officers-report" },
+  { id: "nhs-strength", text: "NHS. Strength exercises; Balance exercises; Flexibility exercises.", href: "https://www.nhs.uk/live-well/exercise/strength-exercises/" },
+  { id: "nhs-older-activity", text: "NHS. Physical activity guidelines for older adults.", href: "https://www.nhs.uk/live-well/exercise/physical-activity-guidelines-older-adults/" },
   { id: "tudor-cadence", text: "Tudor-Locke C, Han H, Aguiar EJ, et al. How fast is fast enough? Walking cadence (steps/min) as a practical estimate of intensity in adults: a narrative review. British Journal of Sports Medicine 2018;52(12):776-788.", href: "https://doi.org/10.1136/bjsports-2017-097628" },
   { id: "paluch", text: "Paluch AE, Bajpai S, Bassett DR, et al. Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. The Lancet Public Health 2022;7(3):e219-e228.", href: "https://doi.org/10.1016/S2468-2667(21)00302-9" },
   { id: "eatwell", text: "Public Health England. The Eatwell Guide, 2016.", href: "https://www.gov.uk/government/publications/the-eatwell-guide" },
@@ -260,7 +263,18 @@ export default function HowWeCalculatePage() {
           burns. When logged exercise is added to your food target, we take away 1 MET, the energy your body uses at rest,
           so only the extra burn is added. A 30 minute brisk walk for someone weighing 80 kg adds ({walk} &minus; 1) &times;
           80 &times; 0.5 = {Math.round((walk - 1) * 80 * 0.5)} kcal. The exercise plans follow the UK Chief Medical
-          Officers&rsquo; advice of 150 minutes of moderate activity a week plus strength work on two days.<Cite ids={["cmo"]} />
+          Officers&rsquo; advice of 150 minutes of moderate activity a week plus strength work on two days.<Cite ids={["cmo"]} />{" "}
+          The gentler programme adds the balance and flexibility work advised for older adults, and its moves follow the
+          NHS strength, balance and flexibility exercises.<Cite ids={["nhs-older-activity", "nhs-strength"]} /> NICE advises
+          building up activity step by step, and notes that after weight loss people may need 60 to 90 minutes of activity
+          a day to avoid regaining weight.<Cite ids={["nice"]} />
+        </p>
+        <p className="mt-3">
+          The 3-day dumbbell workout lasts {DUMBBELL_MINUTES} minutes: 35 minutes of lifting at the Compendium&rsquo;s value for
+          vigorous free-weight training (6.0 METs, code 02050) and 10 minutes of warm-up and cool-down at the value for
+          stretching (2.3 METs, code 02101), which averages {DUMBBELL_MET} METs.<Cite ids={["herrmann"]} /> For someone
+          weighing 80 kg that is about {Math.round(DUMBBELL_MET * 80 * (DUMBBELL_MINUTES / 60))} kcal a session. The figure
+          shown for each move is its share of the 35 minutes of lifting, sets and rests included.
         </p>
 
         <H2 id="steps">Steps, exercise and your food target</H2>

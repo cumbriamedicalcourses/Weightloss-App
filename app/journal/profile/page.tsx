@@ -102,6 +102,9 @@ export default function ProfilePage() {
       pacePerWeekKg: plannedPace,
       targetDate: usesDate && targetDate ? targetDate : null,
       exerciseLevel: exercise,
+      exerciseLevelSince: exercise === profile?.exerciseLevel ? profile?.exerciseLevelSince : today,
+      exerciseVersion: profile?.exerciseVersion,
+      dumbbells: profile?.dumbbells,
       // The server keeps its own note of the last email on the same field, so only the choices are saved.
       reminders: { log: reminders.log, weigh: reminders.weigh, email: reminders.email && (reminders.log || reminders.weigh) },
       weightUnit: unit,

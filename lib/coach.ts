@@ -1,7 +1,7 @@
 import { bmi, proteinTarget } from "./calc";
 import { allowedPace, isBreastfeeding, isPregnant } from "./maternity";
 import { addDays } from "./dates";
-import { levelOf } from "./exercise-plan";
+import { levelOf, programmeOf } from "./exercise-plan";
 import { fastingSummary } from "./fasting";
 import { measuredDays, trend } from "./measurements";
 import type { Entry, Profile, WeightLog } from "./types";
@@ -67,7 +67,7 @@ export function coachContext(input: {
     );
   }
   lines.push(`Protein aim: about ${proteinTarget(currentKg)} g a day`);
-  lines.push(`Physically active job: ${profile.activeJob ? "yes" : "no"}. Exercise plan: ${levelOf(profile.exerciseLevel).label} (${levelOf(profile.exerciseLevel).detail})`);
+  lines.push(`Physically active job: ${profile.activeJob ? "yes" : "no"}. Exercise plan: ${levelOf(profile.exerciseLevel).label} (${levelOf(profile.exerciseLevel).detail}), ${programmeOf(profile).gentle ? "gentler" : "standard"} version${profile.dumbbells ? ", plus a 3-day whole-body dumbbell workout (Mon, Wed, Fri) in place of the strength days" : ""}`);
 
   const recentWeights = weights.slice(-8);
   if (recentWeights.length) {

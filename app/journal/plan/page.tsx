@@ -7,7 +7,7 @@ import { weeklyCheckIn } from "@/lib/checkin";
 import { dayBonus } from "@/lib/deficit";
 import { planReview } from "@/lib/plan-review";
 import { addDays, dayKey, parseDay } from "@/lib/dates";
-import { OLDER_FROM_AGE, isOlder, levelOf, sessions, weeklyKcal, weeklyMinutes } from "@/lib/exercise-plan";
+import { levelOf, programmeOf, sessions, weeklyKcal, weeklyMinutes } from "@/lib/exercise-plan";
 import { useJournal } from "@/lib/journal";
 import { nearestBand } from "@/lib/plans";
 import { store } from "@/lib/store";
@@ -48,7 +48,7 @@ export default function PlanPage() {
       }),
       plan,
       target,
-      plannedMinutes: weeklyMinutes(profile.exerciseLevel, isOlder(profile.birthYear, new Date().getFullYear())),
+      plannedMinutes: weeklyMinutes(programmeOf(profile)),
       formatWeight: (kg) => formatWeight(kg, unit),
       formatDate: longDate,
       goalKg: profile.goalWeightKg,
@@ -60,11 +60,11 @@ export default function PlanPage() {
 
   const plan = planTarget(profile, currentKg, today);
   const level = levelOf(profile.exerciseLevel);
-  const older = isOlder(profile.birthYear, new Date().getFullYear());
-  const list = sessions(profile.exerciseLevel, older);
-  const planned = weeklyMinutes(profile.exerciseLevel, older);
+  const prog = programmeOf(profile);
+  const list = sessions(prog);
+  const planned = weeklyMinutes(prog);
   const aerobicMinutes = list.filter((s) => s.kind === "aerobic").reduce((n, s) => n + s.minutes, 0);
-  const plannedKcal = weeklyKcal(profile.exerciseLevel, currentKg, older);
+  const plannedKcal = weeklyKcal(prog, currentKg);
   const exercise = week.filter((e) => e.kind === "exercise");
   const done = exercise.reduce((s, e) => s + (e.minutes ?? 0), 0);
   const longDate = (d: string) => parseDay(d).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
@@ -167,7 +167,7 @@ export default function PlanPage() {
         ) : (
           <>
             <p className="mt-1 text-ink">
-              {level.label}, the programme for {older ? `people aged ${OLDER_FROM_AGE} and over` : `people under ${OLDER_FROM_AGE}`}:{" "}
+              {prog.dumbbells && level.id === "none" ? "The 3-day dumbbell workout" : `${level.label}, ${prog.gentle ? "gentler" : "standard"} programme${prog.dumbbells ? " with the 3-day dumbbell workout" : ""}`}:{" "}
               {aerobicMinutes} minutes of aerobic exercise and {planned - aerobicMinutes} minutes of strength training a week,
               about {plannedKcal.toLocaleString()} kcal.
             </p>
